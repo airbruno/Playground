@@ -1,0 +1,16 @@
+a_sub=Apartamento de 2 dormitórios em Atibaia, com o clima de ontem, 23/12/2026
+a_msg=O ventilador não esfria o ar. Ele só ajuda quando a rua está mais fresca que a sala.
+b_sub=Cada seta é uma simulação 3D do ar, com portas internas abertas e uma folha aberta em cada janela
+b_msg=TESTE
+c_sub=TESTE
+c_nome=TESTE
+c_msg=TESTE
+d_sub=TESTE
+d1=TESTE
+d1b=TESTE
+d2=TESTE
+d2b=TESTE
+d3=TESTE
+d3b=TESTE
+d_msg=TESTE
+rodape=Simulação ilustrativa, sem validação experimental. Sem vento e com ar-condicionado desligado. Clima: Open-Meteo.

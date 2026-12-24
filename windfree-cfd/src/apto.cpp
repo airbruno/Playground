@@ -16,10 +16,11 @@ int main(int argc,char**argv) {
   if(argc!=8&&argc!=14) { fprintf(stderr,"uso: %s <saida|-> <nome> <dur> <dx> <Tw> <To> <vento_Pa> [x z y dx dy dz]\n",argv[0]); return 1; }
   FILE* out=strcmp(argv[1],"-")?fopen(argv[1],"wb"):nullptr; const std::string name=argv[2];
   const double dur=atof(argv[3]); const float h=float(atof(argv[4])),Tw=float(atof(argv[5])),To=float(atof(argv[6])),dP=float(atof(argv[7]));
+  const char* e0=getenv("T0"); const float Ti=e0?float(atof(e0)):.5f*(Tw+To);   // T0: temperatura inicial interna
   const bool fan=argc==14; float F[6]={}; if(fan) { for(int i=0;i<6;i++) F[i]=float(atof(argv[8+i])); float m=std::sqrt(F[3]*F[3]+F[4]*F[4]+F[5]*F[5]); for(int i=3;i<6;i++) F[i]/=m; }
   auto up=[&](float L){ return (int(std::ceil(L/h-1e-3f))+7)/8*8; };
   Grid g(up(LX),up(LY),up(LZ)); const size_t N=g.n; Fld zero(N,0.f);
-  Fld u[3]={zero,zero,zero},un[3]={zero,zero,zero},open[3]={zero,zero,zero},drag[3]={zero,zero,zero},T(N,.5f*(Tw+To)),Tn(N,.5f*(Tw+To)),p=zero,rhs=zero,nut=zero,wallN=zero;
+  Fld u[3]={zero,zero,zero},un[3]={zero,zero,zero},open[3]={zero,zero,zero},drag[3]={zero,zero,zero},T(N,Ti),Tn(N,Ti),p=zero,rhs=zero,nut=zero,wallN=zero;
   vector<uint8_t> zn(N,0),amb(N,0),ambF(N,0); vector<int> fc; vector<float> fcw;
   auto P3=[&](int i,int j,int k,float* c){ c[0]=(i+.5f)*h;c[1]=(j+.5f)*h;c[2]=(k+.5f)*h; };
   for(int k=0;k<g.nz;k++) for(int j=0;j<g.ny;j++) { int a=g.nx,b=0; for(int i=0;i<g.nx;i++) { float c[3]; P3(i,j,k,c); int n=g.id(i,j,k); zn[n]=uint8_t(zone(c[0],c[1],c[2]));

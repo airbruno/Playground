@@ -1,0 +1,16 @@
+sem_ventilador=Sem ventilador, só janelas
+varanda_p_dentro=Varanda, soprando para a sala
+sala_porta_p_dentro=Sala, junto à porta, para dentro
+sala_0.5m_p_fora=Sala, a 0,5 m da porta, para fora
+sala_1m_p_fora=Sala, a 1 m da porta, para fora
+sala_2m_p_fora=Sala, a 2 m da porta, para fora
+corredor_p_sala=Corredor, soprando para a sala
+sala_p_corredor=Sala, soprando para o corredor
+dorm_porta_p_corredor=Porta do dormitório, para o corredor
+areaserv_p_dentro=Varanda, soprando para a cozinha
+areaserv_p_fora=Área de serviço, para fora
+sala_centro_p_parede=Centro da sala, para a parede
+sala_fundo_p_varanda=Fundo da sala, para a varanda
+sala_centro_p_teto=Centro da sala, para o teto
+dorm_janela_p_fora=Dormitório, para fora da janela
+closet_janela_p_fora=Closet, para fora da janela
