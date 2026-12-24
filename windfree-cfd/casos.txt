@@ -1,0 +1,17 @@
+# nome  x z y  dirx diry dirz   (m; z cresce da varanda para os fundos)
+sem_ventilador
+varanda_p_dentro 7.38 2.35 0.5 0 0 1
+sala_porta_p_dentro 7.38 3.60 0.5 0 0 1
+sala_0.5m_p_fora 7.38 3.50 0.5 0 0 -1
+sala_1m_p_fora 7.38 4.00 0.5 0 0 -1
+sala_2m_p_fora 7.38 5.10 0.5 0 0 -1
+corredor_p_sala 5.2 7.10 0.5 1 0 0
+sala_p_corredor 6.0 7.10 0.5 -1 0 0
+dorm_porta_p_corredor 4.77 5.30 0.5 0 0 1
+areaserv_p_dentro 8.43 2.45 0.5 0 0 1
+areaserv_p_fora 8.43 3.60 0.5 0 0 -1
+sala_centro_p_parede 6.7 5.60 0.5 1 0 0
+sala_fundo_p_varanda 6.7 8.20 0.5 0.13 0 -1
+sala_centro_p_teto 6.7 6.00 0.5 0 1 0.3
+dorm_janela_p_fora 3.68 3.00 0.5 0 1.28 -1.3
+closet_janela_p_fora 1.94 6.70 0.5 0 1.2 1.1

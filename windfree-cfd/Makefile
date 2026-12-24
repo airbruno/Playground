@@ -1,7 +1,7 @@
 # make            compila, simula (demorado) e gera out/suite_cfd.mp4
 # make video      só renderiza de novo, com os dados já simulados em build/
 CXX      ?= g++
-CXXFLAGS ?= -std=c++20 -O3 -march=native -ffast-math -fopenmp -Wall -Wno-misleading-indentation
+CXXFLAGS ?= -std=c++20 -O3 -march=native -ffast-math -fno-finite-math-only -fopenmp -Wall -Wno-misleading-indentation
 FONTS    ?= /usr/share/fonts/opentype/inter
 DUR      ?= 360
 DX       ?= 0.04
@@ -9,11 +9,11 @@ VIDEO     = out/suite_cfd.mp4
 
 all: build/.sim video
 
-build/solver: src/solver.cpp src/scene.hpp
+build/solver: src/solver.cpp src/scene.hpp src/core.hpp
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $< -o $@
 
-build/render: src/render.cpp src/scene.hpp
+build/render: src/render.cpp src/scene.hpp src/draw.hpp
 	@mkdir -p build
 	$(CXX) $(CXXFLAGS) $< -o $@ $$(pkg-config --cflags --libs freetype2)
 
