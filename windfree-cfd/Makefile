@@ -28,5 +28,7 @@ video: build/render
 	  -vf scale=out_color_matrix=bt709:out_range=tv -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p \
 	  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart $(VIDEO)'
 
+include ventilador.mk
+
 .NOTPARALLEL:
 .PHONY: all video

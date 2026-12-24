@@ -56,3 +56,29 @@ make video    # só renderiza de novo (cerca de 1 min)
 - Não houve estudo de independência de malha nem validação experimental.
 
 `out/windfree_cfd.mp4` é a versão anterior, em uma sala com sofá; o código dela está no commit `7118422`.
+
+## Onde pôr o ventilador de chão (apartamento inteiro)
+
+Vídeo: `out/ventilador_apto.mp4`. Resposta: no dormitório, a 1,2 m da janela, alinhado com a folha aberta,
+inclinado cerca de 45° para cima e soprando para fora, só enquanto a rua estiver mais fresca que a sala.
+
+```sh
+make ventilador-sim   # 15 posições + sem ventilador, e casos do vídeo em malha fina (cerca de 1h40)
+make ventilador       # balanço de 24 h e vídeo (cerca de 1 min)
+python3 sensibilidade.py build/v1
+```
+
+| Média da sala (24 h / 21h às 7h) | Sem ventilador | Varanda, para a sala | Dormitório, para fora |
+|---|---|---|---|
+| Malha de 10 cm, sem vento | 25,7 / 23,8 °C | 24,6 / 22,9 °C | 24,7 / 22,6 °C |
+| Malha de 8 cm, sem vento | 26,0 / 24,2 °C | 24,7 / 23,1 °C | 24,8 / 22,7 °C |
+| Vento de +0,5 Pa | 25,5 / 23,6 °C | 24,6 / 22,9 °C | 24,6 / 22,5 °C |
+| Vento de −0,5 Pa | 26,0 / 24,2 °C | 24,8 / 23,2 °C | 24,8 / 22,7 °C |
+
+- O CFD (`src/apto.cpp`) dá a vazão de ar externo e a troca com as paredes de cada posição;
+  `balanco.py` usa esses valores em um balanço de 24 h com o clima horário de `dados/`.
+- Em 24 h as duas melhores posições empatam; a ordem muda com a hipótese de convecção nas paredes.
+- Hipóteses: ventilador de 40 cm, 5 m/s e 70 W; portas internas abertas; uma folha aberta por janela;
+  banheiros fechados; ar-condicionado desligado. Massa térmica, sol e ganhos internos são estimados.
+- A orientação do prédio é desconhecida. O clima vem de um ponto de grade do Open-Meteo, não de uma estação local.
+- Sem validação experimental.

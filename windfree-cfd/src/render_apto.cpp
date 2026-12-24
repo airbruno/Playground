@@ -79,9 +79,9 @@ static void sceneB(float t){ head("Testei "+std::to_string(RK.size()-1)+" posiç
   const float v0=std::floor(lo*2-.3f)/2,v1=std::ceil(hi*2)/2,bx=x0+420,bw=x1b-bx,ry=y0+96,rh=(m.h()-140)/float(RK.size()); auto VX=[&](float v){return bx+bw*(v-v0)/(v1-v0);};
   int n=int(o.size()); const bool done=t>7.5f;
   for(float v=v0;v<=v1+.01f;v+=.5f){ line(VX(v),ry,VX(v),ry+n*rh,1,GRID); text(REG,15,VX(v),ry+n*rh+22,num(v,1)+" °C",INK2,1); } line(VX(base),ry,VX(base),ry+n*rh,1.5f,INK2);
-  for(int i=0;i<n;i++){ auto&r=RK[o[i]]; float ap=ease((t-.4f-(n-1-i)*.40f)/.5f); if(ap<=0) continue; float y=ry+i*rh; const bool isB=r.p[0]==0; RGB c=rampB((r.m24-lo)/(hi-lo)); float dim=done&&!r.best&&!isB?.45f:1;
+  for(int i=0;i<n;i++){ auto&r=RK[o[i]]; float ap=ease((t-.4f-(n-1-i)*.40f)/.5f); if(ap<=0) continue; float y=ry+i*rh; const bool isB=r.p[0]==0; RGB c=rampB((r.m24-lo)/(hi-lo)); float dim=done&&r.m24>lo+.2f&&!isB?.45f:1;
     text(r.best&&done?SEMI:REG,18,bx-26,y+rh/2+6,r.name,r.best||isB?INK:INK2,2,ap); const float X=VX(r.m24),Y=y+rh/2; line(VX(base),Y,VX(base)+(X-VX(base))*ap,Y,3,c,dim*.8f*ap); disc(X,Y,8,c,dim*ap); text(SEMI,18,X+(X<VX(base)?-16:16),Y+6,num(r.m24,1),INK,X<VX(base)?2:0,ap*max(dim,.75f));
-    if(!isB) fanIcon(m,r.p,c,ap*(done&&!r.best?.35f:1),r.best&&done?1.5f:1);}
+    if(!isB) fanIcon(m,r.p,c,ap*(done&&r.m24>lo+.2f?.35f:1),r.best&&done?1.5f:1);}
   if(done) text(SEMI,30,W/2,990,TX["b_msg"],INK,1,ease((t-7.5f)/.6f)); }
 
 static void sceneC(float f,bool hold){ float ts=min(f,float(min(C[0].nf,C[1].nf)-1)); (void)hold;
