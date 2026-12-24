@@ -25,7 +25,8 @@ video: build/render
 	@mkdir -p out
 	bash -o pipefail -c './build/render build/comum.bin build/windfree.bin $(FONTS) | \
 	ffmpeg -y -v warning -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 30 -i - \
-	  -vf scale=out_color_matrix=bt709:out_range=tv -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p \
+	  -vf scale=out_color_matrix=bt709:out_range=tv -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p \
 	  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart $(VIDEO)'
 
+.NOTPARALLEL:
 .PHONY: all video

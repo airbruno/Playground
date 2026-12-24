@@ -128,14 +128,15 @@ static void furniture(int s,const FrameHeader&hd){ using namespace scene;
   float x0=X(PROBE.x0),x1=X(PROBE.x1),y0=sy(PROBE.y1),y1=sy(PROBE.y0); 
   for(float q=x0;q<x1;q+=9){line(q,y0,min(q+4,x1),y0,1.5f,INK,.9f);line(q,y1,min(q+4,x1),y1,1.5f,INK,.9f);} for(float q=y0;q<y1;q+=9){line(x0,q,x0,min(q+4,y1),1.5f,INK,.9f);line(x1,q,x1,min(q+4,y1),1.5f,INK,.9f);} }
 
+static float avg(int s,float FrameHeader::*m,int fr,float win){ double q=0;int c=0; for(int i=fr;i>=0&&D[s].hd[i].t>D[s].hd[fr].t-win;i--){q+=D[s].hd[i].*m;c++;} return float(q/c); }
 struct Ax{float x0,y0,x1,y1,tmax,v0,v1; float X(float t)const{return x0+(x1-x0)*t/tmax;} float Y(float v)const{return y1-(y1-y0)*(v-v0)/(v1-v0);} };
 static void chart(const Ax&a,const string&title,const vector<float>&ticks,int dec,float FrameHeader::*m,int fr,float tsw,float ref,const string&refl){
   rrect(a.x0-62,a.y0-62,a.x1+104,a.y1+44,8,SURF); text(SEMI,19,a.x0-44,a.y0-30,title,INK);
   for(float v:ticks){ line(a.x0,a.Y(v),a.x1,a.Y(v),1,v==a.v0?AXIS:GRID); text(REG,15,a.x0-10,a.Y(v)+5,num(v,dec),INK2,2); }
   for(int t=0;t<=int(a.tmax);t+=120) text(REG,15,a.X(t),a.y1+24,std::to_string(t/60)+" min",INK2,1);
   if(D[0].hd[fr].t>=tsw){ line(a.X(tsw),a.y0,a.X(tsw),a.y1,1,AXIS); text(REG,14,a.X(tsw)+6,a.y0+6,"24 °C atingidos",INK2); }
-  line(a.x0,a.Y(ref),a.x1,a.Y(ref),1.2f,INK2,.8f); text(REG,14,a.x0+26,a.Y(ref)+18,refl,INK2);
-  float e[2]; for(int s=0;s<2;s++){ auto f=[&](int i){return std::clamp(D[s].hd[i].*m,a.v0,a.v1);};
+  line(a.x0,a.Y(ref),a.x1,a.Y(ref),1.2f,INK2,.8f); text(REG,14,a.x0+12,a.Y(ref)+18,refl,INK2);
+  float e[2]; for(int s=0;s<2;s++){ auto f=[&](int i){return std::clamp(avg(s,m,i,5),a.v0,a.v1);};
     for(int i=1;i<=fr;i++) line(a.X(D[s].hd[i-1].t),a.Y(f(i-1)),a.X(D[s].hd[i].t),a.Y(f(i)),2.4f,SER[s],.8f);
     e[s]=a.Y(f(fr)); }
   float X=a.X(D[0].hd[fr].t); for(int s=0;s<2;s++){disc(X,e[s],6.5f,SURF);disc(X,e[s],4.5f,SER[s]);}
@@ -143,7 +144,6 @@ static void chart(const Ax&a,const string&title,const vector<float>&ticks,int de
     for(int s=0;s<2;s++) text(SEMI,15,X+13,l[s]+5,SHORT[s],INK); }
   else text(SEMI,15,X+13,e[0]+5,"Ambos",INK); }
 
-static float avg(int s,float FrameHeader::*m,int fr,float win){ double q=0;int c=0; for(int i=fr;i>=0&&D[s].hd[i].t>D[s].hd[fr].t-win;i--){q+=D[s].hd[i].*m;c++;} return float(q/c); }
 
 static void frame(int fr,bool final,int last,float tsw){
   for(auto&p:img) p=PAGE;
@@ -164,13 +164,13 @@ static void frame(int fr,bool final,int last,float tsw){
     text(REG,16,x0-12,y+12,vm<.5f?"Temperatura   18 °C":"Velocidade   0 m/s",INK2,2); text(REG,16,x1+12,y+12,vm<.5f?"30 °C":"1 m/s",INK2);
     text(REG,15,PX[1]+PW,y+12,"Traços: ar em velocidade real · Relógio: 10× acelerado",INK2,2); }
   float tm=D[0].hd[last].t;
-  chart({86,752,556,980,tm,0,.8f},"Velocidade do ar no rosto (m/s)",{0,.2f,.4f,.6f,.8f},1,&FrameHeader::probeU,fr,tsw,.15f,"ar parado: até 0,15");
+  chart({86,752,556,980,tm,0,1},"Velocidade do ar no rosto (m/s, média de 5 s)",{0,.2f,.4f,.6f,.8f,1},1,&FrameHeader::probeU,fr,tsw,.15f,"limite 0,15");
   chart({738,752,1206,980,tm,22,30},"Temperatura média na zona ocupada (°C)",{22,24,26,28,30},0,&FrameHeader::meanT,fr,tsw,24,"ajuste: 24");
   // tabela
   { float x0=1326,x1=W-24,y0=690; rrect(x0,y0,x1,1024,8,SURF); float c1=x1-150,c2=x1-20,win=final?120.f:5.f;
     text(SEMI,19,x0+18,y0+32,final?"Média dos 2 min finais":"Agora",INK);
     for(int s=0;s<2;s++){float X=s?c2:c1; text(SEMI,16,X,y0+32,SHORT[s],INK,2); float w=tw(SEMI,16,SHORT[s]); rrect(X-w-18,y0+20,X-w-7,y0+31,3,SER[s]);}
-    struct Row{const char*n;float FrameHeader::*m;int d;float k;const char*u;} R[]={{"Ar no rosto",&FrameHeader::probeU,2,1," m/s"},{"Temperatura no rosto",&FrameHeader::probeT,1,1," °C"},{"Temperatura média",&FrameHeader::meanT,1,1," °C"},{"Sala acima de 0,15 m/s",&FrameHeader::draftFrac,0,100," %"},{"Vazão de ar",&FrameHeader::flow,0,1," m³/h"}};
+    struct Row{const char*n;float FrameHeader::*m;int d;float k;const char*u;} R[]={{"Ar no rosto",&FrameHeader::probeU,2,1," m/s"},{"Temperatura no rosto",&FrameHeader::probeT,1,1," °C"},{"Temperatura média",&FrameHeader::meanT,1,1," °C"},{"Zona ocupada > 0,15 m/s",&FrameHeader::draftFrac,0,100," %"},{"Vazão de ar",&FrameHeader::flow,0,1," m³/h"}};
     for(int r=0;r<5;r++){ float y=y0+84+r*54; line(x0+18,y-32,x1-18,y-32,1,GRID); text(REG,18,x0+18,y,R[r].n,INK2); for(int s=0;s<2;s++) text(SEMI,20,s?c2:c1,y,num(avg(s,R[r].m,fr,win)*R[r].k,R[r].d)+R[r].u,INK,2); } }
   text(REG,15,24,1058,"Simulação CFD 3D ilustrativa (corte no centro da sala de 5,1 × 3,5 × 2,7 m). Vazões e geometria são hipóteses típicas de 12.000 BTU/h, não dados medidos nem fornecidos pela Samsung.",INK2);
 }
