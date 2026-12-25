@@ -82,3 +82,18 @@ python3 sensibilidade.py build/v1
   banheiros fechados; ar-condicionado desligado. Massa térmica, sol e ganhos internos são estimados.
 - A orientação do prédio é desconhecida. O clima vem de um ponto de grade do Open-Meteo, não de uma estação local.
 - Sem validação experimental.
+
+### Menor temperatura na suíte
+
+Melhor posição: porta da suíte fechada, janelas do quarto e do closet abertas, ventilador em um banco (centro a 1,1 m do chão),
+a 0,8 m da janela do quarto, inclinado cerca de 35° para cima e soprando para fora.
+Média do quarto até 1,8 m, paredes a 27 °C e rua a 21,5 °C, com cama e duas pessoas (110 W):
+
+| | Malha 10 cm | Malha 8 cm | Vento +0,5 Pa | Vento −0,5 Pa |
+|---|---|---|---|---|
+| Janela do quarto, para fora, porta fechada | 22,5 °C | 22,6 °C | 22,5 °C | 22,5 °C |
+| Closet, para fora, porta fechada | 22,6 °C | 23,1 °C | 22,6 °C | 22,7 °C |
+| Fundo da sala, para a varanda, porta aberta | 23,1 °C | 23,3 °C | 23,2 °C | 22,7 °C |
+| Sem ventilador, porta fechada | 24,5 °C | 24,4 °C | 23,3 °C | 23,5 °C |
+
+Casos em `casos_suite.txt`, `casos_suite_fora.txt` e `casos_suite_conf.txt`; rode com `SUITE=aberta` ou `SUITE=fechada` antes de `bash varredura.sh`.
