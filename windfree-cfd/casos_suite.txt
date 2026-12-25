@@ -1,0 +1,10 @@
+# ventilador para refrescar a suíte (cama em x 0,18-2,06 e z 2,83-4,23; janela em x 0,94-1,65, peitoril 1,2)
+sem_ventilador
+suite_jan_chao_dentro 1.30 2.15 0.5 0 0.5 1
+suite_jan_alto_dentro 1.30 2.10 1.5 0 0 1
+suite_jan_chao_fora 1.30 2.55 0.5 0 1.28 -0.85
+suite_jan_alto_fora 1.30 2.58 1.1 0 0.65 -0.9
+closet_jan_alto_dentro 1.94 7.45 1.5 0 0 -1
+closet_jan_chao_fora 1.94 6.70 0.5 0 1.2 1.1
+passagem_p_quarto 2.10 5.80 0.5 0 0.3 -1
+passagem_p_closet 2.10 5.30 0.5 0 0 1
