@@ -13,7 +13,7 @@ void prepara(float t){
   gW=ss(9.0,9.9,t); gE=ss(9.5,12.6,t); gC=ss(13.3,16.6,t); gTrat=t>23.3; gP=ss(23.4,24.8,t); gR=ss(25.4,26.15,t);
   gFy=mix(1.04,.56,ss(23.4,24.35,t)); gDir=mix(.115,.40,ss(23.65,24.15,t)); gEsq=mix(.115,.40,ss(24.2,24.7,t)); gHx=.5*(gDir+gEsq); gLD=ss(23.85,24.2,t); gLE=ss(24.4,24.74,t); gLim=gLE; // piso e meia largura do preparo acompanham a broca
   gD=ss(16.9,18.2,t)*(1.-ss(22.8,24.6,t)); gBat=pow(.5+.5*sin(t*2.*PI*2.4),3.); gCura=ss(26.63,26.68,t)*(1.-ss(27.16,27.21,t)); gCv=ss(23.35,23.6,t)*(1.-ss(24.7,24.95,t));
-  float x=ss(20.5,21.2,t)*(1.-ss(22.1,22.75,t)); gPrim=true; gVeu=false; gX=fract(float(uAmostra)*.61803+.31)<x; gBro=gSer=gLam=false;
+  float x=ss(20.5,21.2,t)*(1.-ss(22.1,22.75,t)); gPrim=true; gVeu=false; gX=fract(float(uAmostra)*.61803+.31+fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))<x; gBro=gSer=gLam=false;
   // a broca sobe primeiro e depois sai pela esquerda
   if(t>22.85&&t<25.36){ gBro=true; gPb=t<23.4?k3(t,vec4(.7,3.9,.1,22.9),vec4(0,1.04,.03,23.4)):t<24.8?vec3(0,gFy+.005,.03):vec3(-2.2*ss(24.98,25.36,t),.565+2.9*ss(24.8,25.35,t),.03+.12*ss(24.8,25.2,t)); float v=1.-ss(24.72,24.86,t); gPb.x+=((gDir-.115)*(1.-ss(24.12,24.36,t))-(gEsq-.115))*v; gPb.z+=.04*cos(t*9.)*gCv*v; }
   if(t>25.0&&t<26.52){ gSer=true; gPs=t<25.4?k3(t,vec4(2.3,3.7,.1,25.0),vec4(0,.66,-.05,25.4)):t<26.15?k3(t,vec4(0,.66,-.05,25.4),vec4(0,1.13,-.05,26.12)):k3(t,vec4(0,1.13,-.05,26.15),vec4(2.4,4.1,.2,26.5)); gPs.x+=.13*sin((t-25.4)*11.)*ss(25.4,25.5,t)*(1.-ss(25.95,26.15,t)); }
