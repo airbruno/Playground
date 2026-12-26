@@ -69,7 +69,7 @@ Mat material(vec3 p,vec3 d,int id){ Mat m=matPadrao(vec3(0,1,0)); ivec2 g=celG(p
   else if(id==2){ vec3 c,l; float r0,se; vec4 ax; int tp; le(gItem,c,r0,ax,tp,se); l=p-c; vec3 q=texelFetch(tCor,cel1k(l.xy*.19+l.zx*.13+se*7.),0).rgb,r=texelFetch(tCor,cel1k((l.xz+l.yy*vec2(.7,-.6))*.33+se*5.),0).rgb,z=texelFetch(tCor,cel1k((l.xy+l.zz*vec2(.6,-.8))*.42+se*3.),0).rgb;
     float s2=fract(se*7.3),eixo=dot(l,ax.xyz)/(r0*ax.w),anel=ax.w>1.12?exp(-eixo*eixo*95.)*.75:0.,caps=ss(1.008,1.04,length(l-ax.xyz*dot(l,ax.xyz)*(1.-1./ax.w))/r0);
     vec3 N=normalize(gNc+(vec3(r.r,q.b,r.g)-.5)*vec3(.42)+(vec3(q.r,r.r,q.g)-.5)*.5-ax.xyz*sign(eixo)*anel*.55); float fr=1.-abs(dot(N,d)); if(dot(d,gNc)<0.) N=normalize(N-d*max(.3-dot(N,-d),0.)); m.n=N;
-    vec3 tom=mix(vec3(.64,.58,.29),vec3(.87,.80,.56),clamp(se*.95-.05+(q.r-.5)*1.2,0.,1.)); float den=ss(.35,.75,z.r*.6+q.g*.4)*(1.-fr);   // miolo mais denso, borda clara
+    vec3 tom=mix(vec3(.57,.56,.24),vec3(.83,.79,.52),clamp(se*.95-.05+(q.r-.5)*1.2,0.,1.)); float den=ss(.35,.75,z.r*.6+q.g*.4)*(1.-fr);   // miolo mais denso, borda clara
     m.cor=tom*mix(vec3(1.05),vec3(.70,.62,.44),den*.75)*mix(1.,.72,anel)*mix(.82,1.08,z.b); m.cor=mix(m.cor,vec3(.86,.84,.68),caps*.8);
     m.rug=mix(.24,.44,s2)+(z.b-.5)*.12+caps*.25; m.sss=1.; m.sssD=vec3(.30,.24,.12); m.molhado=mix(.55,1.,s2)*(1.-.6*caps); m.trans=clamp(.20+.75*fr*fr+caps*.35,0.,.80); m.ior=1.06; m.absor=mix(vec3(.26,.40,.80),vec3(.05),caps); }
   else if(id==5){ m.n=gNc; m.cor=vec3(.93,.92,.85); m.trans=.72; m.ior=1.08; m.rug=.28; m.sss=0.; m.molhado=.7; m.absor=vec3(.2); }
