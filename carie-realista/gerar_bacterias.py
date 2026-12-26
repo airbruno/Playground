@@ -88,15 +88,27 @@ monte(4.9,1.6,1.1,1.7,40,4.7,6.6,1.8)
 for (x,z,a,n,t) in [(-2.6,1.9,2.6,8,4.75),(1.0,.9,.9,8,4.95),(-1.6,1.4,1.3,7,5.2),(-3.4,-1.0,2.8,10,4.9),(2.0,1.6,1.5,8,5.1),(-5.2,-2.0,1.8,9,5.0),(3.6,-5.0,.4,9,4.7),(-1.5,-4.4,-2.0,12,4.8),(.8,-4.8,-.6,10,5.0),(5.2,-3.,-.8,10,5.),(6.5,1.,1.2,8,5.),(-7.,1.5,-1.,9,5.),(-8.,-4,.5,9,4.9),(7.5,-7.,2.5,10,4.9),(2.0,4.6,.5,5,5.3)]: cadeia(x,z,a,n,t,.13)
 # ---- cristais: pouso ----  x,z,meias medidas,t de pouso,t de sumir
 cr=[(-1.7,1.9,(.95,.62,.70),6.02,7.45),(.75,.35,(.72,.55,.92),6.20,7.5),(-.7,-2.0,(.85,.6,.6),6.12,7.35),(-3.5,.2,(.62,.45,.5),6.32,7.3),(1.7,3.1,(.5,.36,.44),6.42,7.3),(-.3,3.9,(.30,.24,.34),6.28,7.0),(-2.9,-3.3,(.8,.6,.7),6.4,7.5),(3.6,-1.2,(.42,.34,.5),6.5,7.4)]
+def folga(x,z,ate): return min([np.hypot(p[0]-x,p[2]-z)-p[3] for p in P if p[5]<ate],default=9.)
+def aberto(x0,z0,raio):                                                      # esmalte livre mais perto do ponto pedido
+    c=[(np.hypot(x-x0,z-z0)-2.5*min(folga(x,z,7.),raio),x,z) for x in np.arange(x0-2.2,x0+2.21,.1) for z in np.arange(z0-1.4,z0+1.41,.1)]; return min(c)[1:]
+cr[5]=(*aberto(-1.7,3.8,.8),*cr[5][2:])
 C=[]
-for x,z,h,tl,tf in cr:
+for k,(x,z,h,tl,tf) in enumerate(cr):
     y=alt(x,z)+.05
     for p in P:
         d=np.hypot(p[0]-x,p[2]-z)
-        if p[5]<6.3 and d<max(h)*.75: y=max(y,p[1]+p[3]*.7)
-    ax=rng.normal(size=3); ax/=np.linalg.norm(ax)
+        if p[5]<tl+.35 and d<max(h)*.8+p[3]*.35: y=max(y,p[1]+p[3]*.75)
+    y+={4:.3,5:.14}.get(k,0)
+    ax=rng.normal(size=3); ax/=np.linalg.norm(ax); print('cristal',k,'pouso',tl,round(x,2),round(z,2),'y',round(y,2),'relevo',round(alt(x,z),2),'folga',round(folga(x,z,tl+.35),2),'deriva',(ax*1.3).round(2))
     C+=[x,y+h[1]*.8,z,tl, *h,tf, *ax,rng.uniform(4,7)*rng.choice([-1,1]), rng.uniform(0,6.28),rng.uniform(-.2,.2),rng.uniform(-.22,.22),rng.uniform(.10,.24)]
 np.array(C,'<f4').tofile('dados/bacterias.buf3.bin')
+# ---- detalhe do esmalte, posto depois da colônia para não mudar onde ela pousa ----
+f2=(Z*.95+X*.18+w*1.5+.05*ruido(sh,7,61))/.62; T+=.055*((.5+.5*np.sin(2*np.pi*f2))**.7-.5)*(.75+.35*ruido(sh,22,62))
+rd=np.random.default_rng(77)
+for _ in range(150):                                                         # fossetas pequenas perto da câmera
+    cx=rd.uniform(-6,5); cz=rd.uniform(-1,9); R=rd.choice([rd.uniform(.09,.16),rd.uniform(.12,.30)]); T-=R*.42*np.exp(-(np.hypot(X-cx,Z-cz)/R)**3)
+for _ in range(22):                                                          # riscos de escovação
+    cx=rd.uniform(-6,5); cz=rd.uniform(0,9); a=rd.normal()*.35+.5; L0=rd.uniform(1,3.5); u=(X-cx)*np.cos(a)+(Z-cz)*np.sin(a); v=-(X-cx)*np.sin(a)+(Z-cz)*np.cos(a)+.03*u*u/L0; T-=.045*rd.uniform(.4,1)*np.exp(-(v/.075)**2-(u/L0)**4)
 ALVO=np.exp(-(((X+.7)/3.1)**2+((Z-4.9)/3.1)**2)**1.3)
 # ---- películas ----
 def pelicula(tt):
@@ -135,6 +147,18 @@ def f1at(M,x,z): return M[int((z-Z0)/DX),int((x-X0)/DX)]
 itens=[]; Es=gauss(E,5)                                                       # quanto o coco desce com o esmalte
 for p in P:
     pp=P[p[4]] if p[4]>=0 else p; e=np.array(p[6]); itens.append([p[0],p[1],p[2],p[3], *((np.array(pp[:3])-np.array(p[:3]))*.85),p[5], *(e),p[7], p[8],0,f1at(Es,p[0],p[2]),0])
+rF=np.random.default_rng(5); nf=0
+def fibra(a,b,nas):                                                          # fio fino de a até b
+    m=(a+b)/2; d=b-a; L0=np.linalg.norm(d); al=np.clip(L0/2/.013,5,40); itens.append([*m,L0/2/al,0,0,0,nas,*(d/L0),(al-5)/35*.7+.75,rF.random(),3,f1at(Es,m[0],m[2]),0])
+for i,p in enumerate(P):
+    if p[2]<-1.2 or abs(p[0])>4.5: continue
+    a=np.array(p[:3]); viz=sorted((np.linalg.norm(np.array(q[:3])-a)-p[3]-q[3],j) for j,q in enumerate(P) if j>i and abs(q[0]-p[0])<1.6 and abs(q[2]-p[2])<1.6)
+    for g,j in [v for v in viz if -.03<v[0]<.55][:2]:
+        q=np.array(P[j][:3]); d=(q-a)/np.linalg.norm(q-a)
+        for _ in range(rF.integers(1,3)): j1=rF.normal(size=3)*.6; j2=rF.normal(size=3)*.6; u=d+j1; v=-d+j2; fibra(a+u/np.linalg.norm(u)*p[3]*.96,q+v/np.linalg.norm(v)*P[j][3]*.96,max(p[5],P[j][5])+.35); nf+=1
+    if p[1]-alt(p[0],p[2])<.55 and rF.random()<.5:                           # âncora no esmalte
+        t=rF.uniform(0,6.28); x=p[0]+np.cos(t)*p[3]*1.7; z=p[2]+np.sin(t)*p[3]*1.7; fibra(a+np.array([np.cos(t),-.3,np.sin(t)])*p[3]*.92,np.array([x,alt(x,z),z]),p[5]+.4); nf+=1
+print('fibrilas',nf)
 n=0; PX=np.array([p[:3] for p in P]); print('filme cobre',(F0>T).mean(),(F1>T).mean(),flush=True)
 for _ in range(6000):
     if n>=190: break
@@ -153,16 +177,17 @@ sem=(I[:,12]*31.99).astype('u4')                                               #
 W=np.stack([q(I[:,0],-16,16,16)|q(I[:,2],-26,15,16)<<16, q(I[:,1],-3,3.4,10)|q(I[:,14],0,1.26,6)<<10|q(I[:,3],0,.5,8)<<16|q(I[:,7],4,9.1,8)<<24, q(I[:,4],-2,2,8)|q(I[:,5],-2,2,8)<<8|q(I[:,6],-2,2,8)<<16|q(I[:,11],.75,1.45,3)<<24|sem<<27, q(I[:,8],-1,1,10)|q(I[:,9],-1,1,10)<<10|q(I[:,10],-1,1,10)<<20|I[:,13].astype('u4')<<30],-1); W.astype('<u4').tofile('dados/bacterias.buf0.bin')
 CX,CZ,CS=64,82,.5; cel=[[] for _ in range(CX*CZ)]; topo=np.full(CX*CZ,-99.)
 for i,q in enumerate(I):
-    R=q[3]*max(q[11],1)*1.02
+    R=q[3]*(5+(q[11]-.75)/.7*35 if q[13]==3 else max(q[11],1)*1.065)*1.01
     for j in range(max(0,int((min(q[2],q[2]+q[6])-R-Z0)/CS)),min(CZ,int((max(q[2],q[2]+q[6])+R-Z0)/CS)+1)):
         for k in range(max(0,int((min(q[0],q[0]+q[4])-R-X0)/CS)),min(CX,int((max(q[0],q[0]+q[4])+R-X0)/CS)+1)):
             hit=False
-            for u in (0,.33,.66,1):
-                x,z=q[0]+q[4]*u,q[2]+q[6]*u; dx=max(X0+k*CS-x,0,x-X0-k*CS-CS); dz=max(Z0+j*CS-z,0,z-Z0-j*CS-CS); hit|=dx*dx+dz*dz<R*R
+            fio=q[13]==3                                                      # fibrila: testa ao longo do fio, não a esfera toda
+            for u in (np.linspace(-1,1,9) if fio else (0,.33,.66,1)):
+                x,z=(q[0]+q[8]*R*u,q[2]+q[10]*R*u) if fio else (q[0]+q[4]*u,q[2]+q[6]*u); dx=max(X0+k*CS-x,0,x-X0-k*CS-CS); dz=max(Z0+j*CS-z,0,z-Z0-j*CS-CS); hit|=dx*dx+dz*dz<(.0045 if fio else R*R)
             if hit: c=j*CX+k; cel[c].append(i); topo[c]=max(topo[c],q[1]+max(q[5],0)+R)
 off=0; L=[]; A=[]
 # cada célula vai do topo para baixo: o raio para quando os itens ficam abaixo dele
-for c in range(CX*CZ): cel[c].sort(key=lambda i:-(I[i,1]+max(I[i,5],0)+I[i,3]*max(I[i,11],1))); A.append((off*64+len(cel[c]),topo[c])); L+=cel[c]; off+=len(cel[c])
+for c in range(CX*CZ): cel[c].sort(key=lambda i:-(I[i,1]+max(I[i,5],0)+I[i,3]*(5+(I[i,11]-.75)/.7*35 if I[i,13]==3 else max(I[i,11],1)*1.065))); A.append((off*64+len(cel[c]),topo[c])); L+=cel[c]; off+=len(cel[c])
 np.array(A,'<f4').tofile('dados/bacterias.buf1.bin'); np.array(L,'<i4').tofile('dados/bacterias.buf2.bin')
 print(len(P),'cocos',len(I),'itens; lista',len(L),'máx/célula',max(map(len,cel)),'relevo',T.min(),T.max(),'topo',topo.max())
 # ---- texturas periódicas 1024 (8 unidades): RG inclinação, B altura ----
@@ -171,10 +196,10 @@ def grava(nome,h,esc):
     gx=(np.roll(h,-1,1)-np.roll(h,1,1))/(2*8/N); gz=(np.roll(h,-1,0)-np.roll(h,1,0))/(2*8/N); b=(h-h.min())/(h.max()-h.min()); im=np.stack([.5+gx/esc/2,.5+gz/esc/2,b],-1); print(nome,'rms',gx.std(),'corte',(abs(gx)>esc).mean())
     open('dados/'+nome,'wb').write(b'P6 %d %d 255\n'%(N,N)+(np.clip(im,0,1)*255+.5).astype('u1').tobytes())
 risc=np.zeros((N,N)); 
-for k in range(40):
+for k in range(75):
     a=r.normal()*.5+.3; c0=r.uniform(0,8,2); L0=r.uniform(.6,3); dx=(U-c0[0]+4)%8-4; dz=(V-c0[1]+4)%8-4; al=dx*np.cos(a)+dz*np.sin(a); pe=-dx*np.sin(a)+dz*np.cos(a); risc-=.0045*r.uniform(.4,1)*np.exp(-(pe/.014)**2-(al/L0)**4)
 f1,f2,_=voro(U,V,8/64,9,.4); prisma=ss(0,.5,f2-f1)
-grava('bacterias.tex0.ppm',.008*per(14,71)+.0034*per(5,72)+.0011*per(2,73)+1.6*risc+.0022*prisma,1.)
+grava('bacterias.tex0.ppm',.008*per(14,71)+.0034*per(5,72)+.0011*per(2,73)+2.2*risc+.0022*prisma,1.)
 f1,f2,ii=voro(U+.03*per(12,81),V+.03*per(12,82),8/16,9,.4); ff=ss(.02,.35,f2-f1); g1,g2,i2=voro(U,V,8/64,19,.45)
 grava('bacterias.tex1.ppm',-.05*ff*(.4+ii)+.014*per(7,83)+.007*per(3,84)+.0035*per(1.4,85)-.012*ss(.1,.6,g2-g1)*i2,1.6)
 im=np.stack([.5+.17*(per(60,91)*.7+per(20,92)*.5+per(6,93)*.3),.5+.17*(per(36,94)*.7+per(10,95)*.6),.5+.17*(per(5,96)*.7+per(2.5,97)*.6)],-1)
