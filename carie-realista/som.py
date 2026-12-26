@@ -216,9 +216,10 @@ def pulso():
 
 # ---------- efeitos ----------
 def sonda():
+    """A ponta desce até 0,98 s (boca.frag) e fica apoiada até ~1,96: um toque, o resto é raspada."""
     buf = vazio()
     t = np.arange(int(.35 * SR)) / SR
-    for tk, g, afin in ((.3, 1, 1), (1.0, .8, 1.035), (1.6, 1.1, .985)):
+    for tk, g, g_toque, afin in ((.3, .8, 0, 1), (.98, 1, 1.1, 1.035), (1.6, 1.1, .4, .985)):
         r = rng(f"sonda{tk}")
         s = np.zeros_like(t)
         # aço fino (agudo, mais longo) + corpo do dente (grave, seco)
@@ -226,12 +227,12 @@ def sonda():
             s += a * np.sin(TAU * f * afin * r.uniform(.99, 1.01) * t) * np.exp(-t / d)
         s += .5 * banda(r.standard_normal(len(t)), 1500, 8000) * np.exp(-t / .0018)
         s = pontas(s, .0003, .05)
-        poe(buf, s, tk, .24 * g, .12)
-        poe(buf, s, tk + .058, .05 * g, .12)     # repique
+        poe(buf, s, tk, .24 * g_toque, .12)
+        poe(buf, s, tk + .058, .05 * g_toque, .12)     # repique
         # raspada curta da ponta logo depois do toque
         n = int(.16 * SR)
         rasp = banda(r.standard_normal(n), 2500, 6500) * np.hanning(n) * (1 + .7 * np.sin(TAU * 95 * np.arange(n) / SR))
-        poe(buf, rasp, tk + .12, .014 * g, .2)
+        poe(buf, rasp, tk + .12, .022 * g, .2)
     return buf
 
 def sala():
@@ -258,7 +259,7 @@ def reverso(ir):
     tk, passo = 0.1, .24
     while tk < 1.6:
         k = np.arange(int(.05 * SR)) / SR
-        c = np.sin(TAU * 1500 * k) * np.exp(-k / .008)
+        c = .8 * normal(banda(r.standard_normal(len(k)), 900, 2500)) * np.exp(-k / .008)
         poe(som_buf := np.zeros((N, 2)), c[::-1].copy(), tk, .05 * (.4 + tk / 1.7), .5 * np.sin(9 * tk))
         som += som_buf[:n]
         tk += passo
@@ -284,14 +285,15 @@ def submerso():
 def acucar():
     r = rng("acucar")
     buf = vazio()
-    tempos = np.concatenate([[5.5, 5.68, 5.93, 6.2, 6.42], r.uniform(5.7, 8.3, 26)])
+    pousos = [6.02, 6.12, 6.20, 6.28, 6.32, 6.40, 6.42, 6.50]      # iguais a `cr` em gerar_bacterias.py
+    tempos = np.concatenate([pousos, np.array(pousos) + .286, r.uniform(6.5, 7.5, 22)])   # pouso, quique, dissolução
     for i, tk in enumerate(tempos):
         t = np.arange(int(.16 * SR)) / SR
         f, s = r.uniform(2700, 5200), 0
         for q, a in ((1, 1), (1.83, .5), (2.61, .22)):
             s = s + a * np.sin(TAU * f * q * t + r.uniform(0, 6)) * np.exp(-t / (r.uniform(.010, .026) / q ** .5))
         s = pontas(s + .5 * r.standard_normal(len(t)) * np.exp(-t / .001), .0004, .03)
-        poe(buf, s, tk, .075 if i < 5 else .04 * r.uniform(.3, 1), r.uniform(-.7, .7))
+        poe(buf, s, tk, .075 if i < 8 else .075 * db(-10) if i < 16 else .04 * r.uniform(.3, 1), r.uniform(-.7, .7))
     return banda(buf, None, 9000)
 
 def efervesce():
@@ -325,7 +327,7 @@ def esfarela():
         s = r.standard_normal(n) * np.exp(-k / d)
         s = normal(banda(s, max(fc * .6, 80), min(fc * 1.7, 12000))) * min(d / .004, 2.5) ** .5
         s += .8 * np.sin(TAU * fc * .8 * k) * np.exp(-k / (d * .7))
-        poe(buf, pontas(s, .0004, .003), tk, .030 * forca, r.uniform(-.75, .75))
+        poe(buf, pontas(2.5 * np.tanh(s / 2.5), .0008, .003), tk, .042 * forca, r.uniform(-.75, .75))
     # estalos maiores com um pouco de peso
     for tk, g in ((9.85, .7), (10.7, .7), (11.6, .8), (12.45, 1), (13.45, 1), (14.2, .8), (14.95, 1), (15.7, .9), (16.45, 1.1)):
         for j in range(4):
@@ -339,21 +341,32 @@ def esfarela():
     return buf
 
 def coracao():
-    """Batida abafada, 2,4 Hz, nos instantes k/2,4 (o primeiro é 17,083)."""
+    """Batida abafada, 2,4 Hz, no pico visual de `gBat` (dente.frag): k/2,4 + 0,085 s, mais o ataque."""
     r = rng("coracao")
     buf = vazio()
     k = np.arange(int(.36 * SR)) / SR
     def baque(f0, f1, d):
         fase = TAU * (f1 * k + (f0 - f1) * .03 * (1 - np.exp(-k / .03)))
-        s = np.sin(fase) + .35 * np.sin(2 * fase) + .12 * np.sin(3 * fase)
+        # harmônicos e ruído médio: é o que um alto-falante de celular consegue tocar
+        s = np.sin(fase) + .60 * np.sin(2 * fase) + .35 * np.sin(3 * fase) + .28 * np.sin(4 * fase) + .21 * np.sin(5 * fase)
+        s += .8 * normal(banda(r.standard_normal(len(k)), 250, 700)) * np.exp(-k / .03)
         s += .5 * normal(banda(r.standard_normal(len(k)), 70, 260)) * np.exp(-k / .03)
         return pontas(s * (1 - np.exp(-k / .006)) * np.exp(-k / d), .001, .08)
     for i in range(41, 55):
-        tk = i / 2.4
+        tk = i / 2.4 + .085
         g = np.interp(tk, [17.0, 18.2, 20.6, 22.5], [.8, 1, .9, .5])
         poe(buf, baque(95, 52, .075), tk, .36 * g)
         poe(buf, baque(120, 68, .045), tk + .145, .17 * g)
-    return banda(buf, None, 420)
+    return banda(buf, None, 900)
+
+def tecido():
+    """Leito orgânico da cena de dor: tecido e fluxo, com leve inchaço a cada batida."""
+    r = rng("tecido")
+    x = normal(banda(rosa(r, N), 150, 3500))
+    fase = (T - .085) * 2.4 % 1
+    bat = np.minimum(fase / .08, 1) * np.exp(-fase / .35)
+    env = curva([(16.5, 0), (17.3, 1), (22.2, 1), (22.9, 0)])
+    return .0115 * x * (env * np.clip(1 + .25 * flutua(r, .7), .4, 1.8) * (.85 + .5 * bat))[:, None]
 
 def brilho():
     r = rng("brilho")
@@ -419,8 +432,7 @@ def luz():
         k = np.arange(int(d * SR)) / SR
         return (np.sin(TAU * f * k) + .12 * np.sin(TAU * 2 * f * k)) * np.minimum(1, np.minimum(k / .008, (d - k) / .03))
     poe(buf, bip(1760, .11), 26.70, .060, .1)
-    poe(buf, bip(1760, .08), 27.02, .045, .1)
-    poe(buf, bip(2217, .10), 27.14, .055, .1)
+    poe(buf, bip(2217, .07), 27.14, .055, .1)
     env = curva([(26.7, 0), (26.82, 1), (27.3, 1), (27.42, 0)])
     hum = .5 * np.sin(TAU * 220 * T) + .3 * np.sin(TAU * 440.7 * T) + .12 * np.sin(TAU * 881 * T)
     vent = normal(banda(rng("luz").standard_normal((N, 2)), 500, 2400))
@@ -479,18 +491,21 @@ def pistas():
         "colchao": (colchao(), .30, 0, True), "piano": (pianos(), .42, 0, True), "pulso": (pulso(), .06, 0, True),
         "sonda": (sonda(), .10, .40, False), "sala": (sala(), 0, 0, False), "reverso": (reverso(sala_g), .25, 0, False),
         "submerso": (submerso(), .22, 0, False), "acucar": (acucar(), .40, 0, False), "efervesce": (efervesce(), .12, 0, False),
-        "esfarela": (esfarela(), .22, 0, False), "coracao": (coracao(), .14, 0, False), "brilho": (brilho(), .60, 0, False),
+        "esfarela": (esfarela(), .22, 0, False), "coracao": (coracao(), .14, 0, False), "tecido": (tecido(), .10, 0, False), "brilho": (brilho(), .60, 0, False),
         "broca": (broca(), .03, .30, False), "resina": (resina(), .03, .30, False), "luz": (luz(), .04, .30, False),
         "passagens": (passagens(), .30, 0, False)}
     abaixa = curva([(0, 1), (4.5, 1), (9.7, 1), (10.2, .85), (16.4, .85), (17.0, .72), (20.4, .72), (21, .85), (22.8, .85), (23.2, .55),
-                    (24.8, .55), (25.4, .7), (27.0, .7), (27.4, 1.05), (30, 1.05)])[:, None]
+                    (24.8, .55), (25.4, .85), (27.0, .85), (27.4, 1.05), (30, 1.05)])[:, None]
     nivel = {"sonda": 3, "sala": 5, "reverso": -4, "acucar": 6, "efervesce": 10, "brilho": 4, "broca": 2,
-             "resina": 4, "luz": 3, "passagens": 2, "submerso": 1, "esfarela": 1, "pulso": 2}   # dB
+             "resina": 6, "luz": 3, "passagens": 2, "submerso": 1, "esfarela": 1, "pulso": 2}   # dB
+    arco = curva([(0, 1), (3.6, 1), (4.4, .63), (8.6, .75), (9.5, 1), (16.8, 1), (17.3, 1.4), (20.3, 1.35), (21, 1), (23, 1), (30, 1)])[:, None]
     out = {}
     for k, (x, a, b, mus) in d.items():
         if mus:
             x = x * abaixa
         x = x * db(nivel.get(k, 0))
+        if k in ("colchao", "piano", "reverso", "submerso", "passagens"):
+            x = x * arco
         y = x.copy()
         if a:
             y += a * reverbera(x, sala_g)
