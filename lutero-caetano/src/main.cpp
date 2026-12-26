@@ -1,4 +1,5 @@
-// Animação "Fé e obras: Lutero e Caetano". Escreve rgb24 em stdout. uso: video <dir_fontes> [quadro]
+// Animação "Fé e obras: Lutero e Caetano". Escreve rgb24 em stdout. uso: video <dir_fontes> [quadro|-1] [tempos.txt]
+// video --textos lista "cena fala inicio fim texto"; narrar.py usa isso para gerar o áudio e tempos.txt.
 #include "draw.hpp"
 struct P{float x,y;};
 const RGB PAP=hex(0xf3e8d2),PAP2=hex(0xe7d8ba),TIN=hex(0x2b2118),TIN2=hex(0x75654f),AZ=hex(0x2f567a),VM_=hex(0xa33327),VD=hex(0x5d7d3b),VD2=hex(0x7f9d4f),MAD=hex(0x6b4a2f),OURO=hex(0xd9a02e),UVA=hex(0x6d3f86),PELE=hex(0xd8ab84);
@@ -43,7 +44,7 @@ static void rotulo(float x,float y,const string&s,RGB c,float a){ float w=tw(SEM
 
 // ---------- cenas ----------
 struct Fala{ float t; const char* s; };
-struct Cena{ float dur; const char* titulo; const char* nota; vector<Fala> f; std::function<void(float)> des; };
+struct Cena{ float dur;  const char* titulo; const char* nota; vector<Fala> f; std::function<void(float)> des; };
 static void arvore(float x,float y,float an,float L,float w,int n,int id,float g,vector<P>&pt){ float k=std::clamp(g,0.f,1.f); if(k<=0) return; float x1=x+std::cos(an)*L*k,y1=y+std::sin(an)*L*k; line(x,y,x1,y1,w*(.3f+.7f*k),MAD); if(n==0||g<1){ if(n<=1) pt.push_back({x1,y1}); return; }
   for(int i=0;i<(n>3?3:2);i++){ float da=(n>3?(i-1)*.62f:(i-.5f)*.95f)+(rnd(id*7+i)-.5f)*.25f; arvore(x1,y1,an+da,L*(.70f+.1f*rnd(id*3+i)),w*.66f,n-1,id*3+i+1,(g-1)*1.02f,pt); } }
 
@@ -92,16 +93,22 @@ static void cena6(float t){ chao(740); pessoa(330,800,.95f,1,false,ss(1,2,t)*.35
   auto sig=[&](float x,RGB c,float t0){ float g=ss(t0,t0+1.4f,t); vector<P> p; for(int i=0;i<9;i++) p.push_back({x+i*24.f,628+(i%2?-20.f:12.f)*(1-.06f*i)}); if(g>0) stroke(smooth(p,false),5,3,c,g); line(x-8,656,x+205,656,2,TIN2,a); }; sig(690,AZ,2.2f); sig(1024,VM_,3.2f);
   float c=ss(12,13,t); if(c>0){ disc(1286,176,50,OURO,c); text(BOLD,64,1286,199,"?",TIN,1,c); } }
 
-int main(int argc,char**argv){ if(argc<2) return 1; FT_Library l; FT_Init_FreeType(&l); string d=argv[1]; auto ld=[&](Font&f,const char*n){ if(FT_New_Face(l,(d+"/"+n).c_str(),0,&f.f)){ fprintf(stderr,"fonte %s não encontrada\n",n); exit(1);} }; ld(REG,"Inter-Regular.otf"); ld(SEMI,"Inter-SemiBold.otf"); ld(BOLD,"InterDisplay-Bold.otf");
+// Relógio da narração -> relógio original da animação, linear entre os inícios das falas.
+struct Tempo{ vector<float> n,o; float operator()(float t)const{ for(size_t i=1;i<n.size();i++) if(t<=n[i]||i+1==n.size()) return o[i-1]+(t-n[i-1])*(o[i]-o[i-1])/(n[i]-n[i-1]); return t; } };
+int main(int argc,char**argv){ if(argc<2) return 1; FT_Library l; FT_Init_FreeType(&l); string d=argv[1]; const bool textos=d=="--textos"; auto ld=[&](Font&f,const char*n){ if(FT_New_Face(l,(d+"/"+n).c_str(),0,&f.f)){ fprintf(stderr,"fonte %s não encontrada\n",n); exit(1);} }; if(!textos){ ld(REG,"Inter-Regular.otf"); ld(SEMI,"Inter-SemiBold.otf"); ld(BOLD,"InterDisplay-Bold.otf"); }
   vector<Cena> C={
    {20,"Fé e obras: Lutero e Caetano","Encenação simbólica, sem retratos reais",{{.8f,"Augsburgo, outubro de 1518. O frade Lutero fica diante do cardeal Caetano."},{5,"Discutem as indulgências e o papel da fé no sacramento."},{9.8f,"Em 1532, Caetano volta ao debate com um livro sobre a fé e as obras."},{14.6f,"Para os dois, tudo começa na graça de Deus. A briga é sobre o que vem depois."}},cena1},
    {16.5f,"A árvore de Lutero","Lutero usa a imagem em “A Liberdade do Cristão” (1520), a partir de Mateus 7,18",{{.4f,"Para Lutero, a pessoa é perdoada só pela fé, ao confiar na promessa de Cristo."},{5.2f,"É como uma árvore que já está viva."},{8.2f,"As maçãs vêm depois. Mostram que ela vive, mas não lhe dão vida."},{12.6f,"As maçãs são as boas obras."}},cena2},
    {19,"A videira do lado católico","Caetano fala de cabeça e membros (1532). O Concílio de Trento acrescenta a videira (1547), de João 15",{{.4f,"Para Caetano, o fiel perdoado é membro vivo de Cristo, que é a cabeça."},{5,"É como o ramo ligado à videira. A seiva é a graça."},{9.2f,"O ramo dá uvas de verdade, e elas contam no caminho para a vida eterna."},{14.4f,"Esse mérito existe, mas só porque vem de Cristo."}},cena3},
    {16,"As objeções de Caetano","Resumo de argumentos do cardeal contra os luteranos",{{.4f,"Primeiro: sentir-se perdoado não é o mesmo que ser perdoado."},{5.2f,"Segundo: não há perdão sem amor a Deus."},{9.8f,"Terceiro: depois do perdão, ainda é preciso reparar o mal feito."}},cena4},
-   {14.5f,"A resposta luterana","Resumo da posição luterana",{{.4f,"A fé não confia em si mesma. Ela confia em Cristo."},{5,"Se as obras merecessem o céu, sobraria sempre uma dúvida:"},{9.2f,"E essa dúvida nunca teria fim."}},cena5},
+   {14.5f,"A resposta luterana","Resumo da posição luterana",{{.4f,"A fé não confia em si mesma. Ela confia em Cristo."},{5,"Se as obras merecessem o céu, sobraria sempre uma dúvida:"},{9.2f,"“Já fiz o bastante?” Essa dúvida nunca teria fim."}},cena5},
    {18,"E hoje?","Trecho resumido da Declaração Conjunta sobre a Doutrina da Justificação, parágrafo 15",{{.4f,"Em 31 de outubro de 1999, de novo em Augsburgo, católicos e luteranos assinam um acordo."},{6,"Eles declaram um consenso básico sobre como Deus perdoa."},{11.6f,"Mas cada lado ainda explica o mérito das obras do seu jeito."}},cena6}};
-  int tot=0; for(auto&c:C) tot+=int(c.dur*FPS); int only=argc>2?atoi(argv[2]):-1; fprintf(stderr,"quadros: %d (%.1f s)\n",tot,tot/30.f); vector<uint8_t> o(W*H*3); int fr=0;
-  for(size_t ci=0;ci<C.size();ci++){ auto&c=C[ci]; int n=int(c.dur*FPS); for(int i=0;i<n;i++,fr++){ if(only>=0&&fr!=only) continue; float t=i/float(FPS); for(auto&p:img) p=PAP; c.des(t);
+  if(textos){ for(size_t i=0;i<C.size();i++) for(size_t k=0;k<C[i].f.size();k++) printf("%zu %zu %g %g %s\n",i,k,C[i].f[k].t,k+1<C[i].f.size()?C[i].f[k+1].t:C[i].dur,C[i].f[k].s); return 0; }
+  vector<Tempo> TT(C.size()); for(size_t i=0;i<C.size();i++) TT[i]={{0,C[i].dur},{0,C[i].dur}};
+  if(argc>3){ FILE*f=fopen(argv[3],"r"); if(!f){ fprintf(stderr,"sem %s\n",argv[3]); return 1; } // por cena: duração e início de cada fala
+    for(size_t i=0;i<C.size();i++){ auto&c=C[i]; float du,x; if(fscanf(f,"%f",&du)!=1) return 1; TT[i]={{0},{0}}; for(auto&q:c.f){ if(fscanf(f,"%f",&x)!=1) return 1; TT[i].n.push_back(x); TT[i].o.push_back(q.t); q.t=x; } TT[i].n.push_back(du); TT[i].o.push_back(c.dur); c.dur=du; } fclose(f); }
+  int tot=0; for(auto&c:C) tot+=int(c.dur*FPS+.5f); int only=argc>2?atoi(argv[2]):-1; fprintf(stderr,"quadros: %d (%.1f s)\n",tot,tot/30.f); vector<uint8_t> o(W*H*3); int fr=0;
+  for(size_t ci=0;ci<C.size();ci++){ auto&c=C[ci]; int n=int(c.dur*FPS+.5f); for(int i=0;i<n;i++,fr++){ if(only>=0&&fr!=only) continue; float t=i/float(FPS); for(auto&p:img) p=PAP; c.des(TT[ci](t));
       poly({{0,850},{float(W),850},{float(W),float(H)},{0,float(H)}},TIN); 
       text(BOLD,54,60,84,c.titulo,TIN); 
       for(size_t k=0;k<c.f.size();k++){ float e=k+1<c.f.size()?c.f[k+1].t:c.dur+1; float a=ss(c.f[k].t,c.f[k].t+.35f,t)*(1-ss(e-.3f,e,t)); if(a>0){ auto L=wrap(SEMI,44,c.f[k].s,1500); float y=L.size()>1?920:948; for(auto&s:L){ text(SEMI,44,960,y,s,PAP,1,a); y+=58; } } }
