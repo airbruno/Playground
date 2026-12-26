@@ -151,12 +151,25 @@ def grade(mn,n,cel,hi):
 CEL=.032*float(os.environ.get('GROSSO','1.3')); mn=np.array([-6.3,-9.2,-9.2]); n=tuple(int(np.ceil(k/CEL/8)) for k in(12.6,15.3,14.5)); SO_MOLAR=os.environ.get('SO_MOLAR') # reaproveita o volume geral e refaz só o molar
 if SO_MOLAR: I0=np.fromfile(SAIDA+'/boca.buf1.bin',np.uint32)[:np.prod(n)]; W0=np.fromfile(SAIDA+'/boca.buf0.bin',np.uint32).reshape(-1,1013)[:((I0>>31)>0).sum()]
 else: W0,i0,s0,c0=grade(mn,n,CEL,False)
+def completa(W,I):
+    """acha tijolos que faltam: vizinhos ausentes de uma face por onde a superfície atravessa"""
+    I=I.reshape(n[2],n[1],n[0]).copy(); off=np.stack(np.meshgrid(*[np.arange(9)]*3,indexing='ij'),-1)*CEL
+    for volta in range(5):
+        z,y,x=np.nonzero(I>>31); o=np.argsort(I[z,y,x]&0x7fffffff); c=np.stack([x,y,z],1)[o]; w=W[:,:648].reshape(-1,9,9,8); D=np.concatenate([w&0xffff,w[...,7:]>>16],3).astype(np.int32)-32768; falta=set()
+        for e in range(3):
+            for l in(0,8):
+                f=D.take(l,axis=1+e).reshape(len(D),-1); v=c[np.abs(f).min(1)<CEL*1.2*32768/.6 if volta==0 else (f.min(1)<0)&(f.max(1)>0)].copy(); v[:,e]+=1 if l else -1; v=v[((v>=0)&(v<np.array(n))).all(1)]; v=v[(I[v[:,2],v[:,1],v[:,0]]>>31)==0]; falta|=set(map(tuple,v))
+        log('faltavam',len(falta))
+        if not falta: break
+        v=np.array(sorted(falta)); T,S,cl=campo(mn+v[:,None,None,None]*8*CEL+off[None]); d=np.minimum(T,S); q=np.round((np.clip(d/.6,-1,1)*.5+.5)*65535).astype(np.uint32).reshape(-1,9,9,9); q=(q[...,:8]|(q[...,1:]<<16)).reshape(-1,648)
+        o=(np.round(np.clip((T-S)/.2+.5,0,1)*255).astype(np.uint32)|(np.round(np.clip(cl,0,1)*255).astype(np.uint32)<<8)).reshape(-1,729); o=np.c_[o,o[:,:1]]; I[v[:,2],v[:,1],v[:,0]]=0x80000000|(np.arange(len(v),dtype=np.uint32)+len(W)); W=np.r_[W,np.c_[q,o[:,0::2]|(o[:,1::2]<<16)]]
+    return W,I.reshape(-1)
 Ma=INF.d[ALVO]; cm=INF.o+INF.h*(-.38)-INF.f*Ma['c'][1]+np.array([Ma['c'][0],0,0]); c2=.0085; n2=(20,20,20); m2=cm-np.array(n2)*c2*4; W1,i1,s1,c1=grade(m2,n2,c2,True)
 def indice(n,ids,c,B,base,tr):
     d=tr.query(c,workers=1)[0]-.015; f=np.clip(d,0,4); I=np.round(f/4*65535).astype(np.uint32); I[ids]=0x80000000|(np.arange(len(ids),dtype=np.uint32)+base); return I.reshape(n).transpose(2,1,0).reshape(-1)
 # distâncias grossas sem sinal; o sinal só importa perto da superfície
 if not SO_MOLAR: I0=indice(n,i0,c0,CEL*8,0,cKDTree(s0))
-I1=indice(n2,i1,c1,c2*8,len(W0),cKDTree(s1))
+W0,I0=completa(W0,I0); I1=indice(n2,i1,c1,c2*8,len(W0),cKDTree(s1))
 os.makedirs(AQ+'/dados',exist_ok=True); np.r_[W0,W1].astype(np.uint32).tofile(SAIDA+'/boca.buf0.bin'); np.r_[I0,I1].astype(np.uint32).tofile(SAIDA+'/boca.buf1.bin')
 q=[]
 for a in(INF,SUP):
