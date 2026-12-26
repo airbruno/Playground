@@ -10,4 +10,7 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy),R=textureSize(C,0)-1; vec3 c0=texelF
   const float k[3]=float[3](.375,.25,.0625); vec3 s=vec3(0); float w=0.,l0=log(lum(c0)+.02);
   for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ ivec2 q=clamp(p+ivec2(x,y)*uPasso,ivec2(0),R); vec3 c=texelFetch(C,q,0).rgb,a=texelFetch(A,q,0).rgb; vec4 n=texelFetch(N,q,0);
     float g=k[abs(x)]*k[abs(y)]; g*=pow(max(dot(normalize(n.xyz+1e-6),normalize(n0.xyz+1e-6)),n0.w>900.?1.:0.),48.)*exp(-abs(n.w-n0.w)/(.006*n0.w*float(uPasso)+1e-4))*exp(-dot(a-a0,a-a0)*60.)*exp(-abs(log(lum(c)+.02)-l0)/uForca); s+=c*g; w+=g; }
-  o=vec4(w>1e-5?s/w:c0,1); }
+  vec3 r=s/max(w,1e-5);
+  // borda fina ou desfocada: nenhum vizinho parecido, então o ponto fica com ruído; mistura uma média 3x3 no 1º passo
+  if(uPasso==1){ vec3 m=vec3(0); float v=0.; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ float g=k[abs(x)]*k[abs(y)]; m+=min(texelFetch(C,clamp(p+ivec2(x,y),ivec2(0),R),0).rgb,vec3(8))*g; v+=g; } r=mix(m/v,r,smoothstep(.16,.38,w)); }
+  o=vec4(r,1); }

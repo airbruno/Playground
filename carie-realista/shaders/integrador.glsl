@@ -20,12 +20,12 @@ void raioCamera(Camera C,vec2 px,out vec3 o,out vec3 d){ vec3 w=normalize(C.alvo
 #ifndef EPS
 #define EPS 1e-3
 #endif
-vec3 traca(vec3 o,vec3 d){ vec3 L=vec3(0),T=vec3(1); bool espec=true,difuso=false; vec3 meio=vec3(0);
+vec3 traca(vec3 o,vec3 d){ vec3 L=vec3(0),T=vec3(1); bool espec=true,difuso=false,guia=true; vec3 meio=vec3(0);
   for(int b=0;b<QUIQUES;b++){ float t; int id; bool ok=intersecta(o,d,1e3,t,id); vec3 e; 
     if(espec&&luzVisivel(o,d,ok?t:1e3,e)){ if(b==0) e=min(e,vec3(4)); L+=T*min(e,vec3(difuso?.6:LIMITE)); if(b==0){ oAlb=vec4(1); oNorm=vec4(0,0,0,1e3); } return L; }
     if(!ok){ vec3 a=ambiente(d); if(b==0){ oAlb=vec4(1); oNorm=vec4(0,0,0,1e3); } L+=T*a; return L; }
     vec3 p=o+d*t; Mat m=material(p,d,id); T*=exp(-meio*t); vec3 n=m.n,v=-d; bool dentro=dot(d,n)>0.&&m.trans>0.; if(dot(n,v)<0.&&m.trans<=0.) n=normalize(n+v*(.02-dot(n,v)));
-    if(b==0){ oAlb=vec4(m.trans>.5?vec3(1):max(m.cor,vec3(.02)),1); oNorm=vec4(n,t); }
+    if(b==0) oNorm=vec4(n,t); if(guia&&espec&&!difuso){ oAlb=vec4(m.trans>.5?vec3(1):max(m.cor,vec3(.02)),1); if(m.trans<=.5) guia=false; }
     L+=T*m.emis; float nv=max(abs(dot(n,v)),1e-3);
     if(m.trans>0.&&rnd()<m.trans){ vec3 nn=dentro?-n:n; vec3 h=ggxH(nn,max(m.rug*m.rug,1e-3)); if(dot(h,v)<=0.) h=nn; float eta=dentro?m.ior:1./m.ior; vec3 q=refract(d,h,eta); float F=dot(q,q)<.5?1.:fresnel(abs(dot(h,v)),m.ior);
       if(rnd()<F){ d=reflect(d,h); o=p+nn*EPS; } else { d=normalize(q); o=p-nn*EPS; meio=dentro?vec3(0):m.absor; } espec=true; continue; }
