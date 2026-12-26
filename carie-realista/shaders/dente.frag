@@ -7,16 +7,17 @@ const vec3 LUZ1=vec3(-2.75,3.45,2.0); // softbox principal
 const float ZC=-.28,PASSOX=2.05; // centro da coroa em z; distância entre dentes vizinhos
 // ---------- estado no tempo ----------
 float gSh; bool gPrim=false,gVeu=false; vec3 gVA=vec3(0),gVc=vec3(0),gVt=vec3(1); // casca translúcida: distância, raio de câmera, véu (cor e transmissão)
-float gE,gC,gP,gR,gW,gD,gBat,gCura,gCv,gFy,gHx,gLim; bool gX,gTrat,gInst,gBro,gSer,gLam; vec3 gPb,gPs,gPl;
+float gDir,gEsq,gLD,gLE; float gE,gC,gP,gR,gW,gD,gBat,gCura,gCv,gFy,gHx,gLim; bool gX,gTrat,gInst,gBro,gSer,gLam; vec3 gPb,gPs,gPl;
 vec3 k3(float t,vec4 a,vec4 b){ return mix(a.xyz,b.xyz,ss(a.w,b.w,t)); }
 void prepara(float t){
-  gW=ss(9.0,9.9,t); gE=ss(9.5,12.6,t); gC=ss(13.3,16.6,t); gTrat=t>23.3; gP=ss(23.4,24.8,t); gR=ss(25.4,26.32,t);
-  gFy=mix(1.04,.56,ss(23.4,24.35,t)); gHx=mix(.115,.40,ss(23.7,24.75,t)); gLim=ss(24.2,24.8,t); // piso e meia largura do preparo acompanham a broca
-  gD=ss(16.9,18.2,t)*(1.-ss(22.8,24.6,t)); gBat=pow(.5+.5*sin(t*2.*PI*2.4),3.); gCura=ss(26.74,26.80,t)*(1.-ss(27.18,27.23,t)); gCv=ss(23.35,23.6,t)*(1.-ss(24.7,24.95,t));
-  float x=ss(20.6,21.1,t)*(1.-ss(22.2,22.7,t)); gPrim=true; gVeu=false; gX=fract(float(uAmostra)*.61803+.31)<x; gBro=gSer=gLam=false;
-  if(t>22.85&&t<25.3){ gBro=true; gPb=t<23.4?k3(t,vec4(.7,3.9,.1,22.9),vec4(0,1.04,.03,23.4)):t<24.8?vec3(0,gFy+.005,.03):k3(t,vec4(0,.565,.03,24.8),vec4(1.,4.2,.2,25.25)); float v=1.-ss(24.72,24.86,t); gPb.x+=(gHx-.115)*.92*sin((t-23.4)*9.)*v; gPb.z+=.04*cos(t*9.)*gCv*v; }
-  if(t>25.0&&t<26.68){ gSer=true; gPs=t<25.4?k3(t,vec4(.9,3.8,.1,25.0),vec4(0,.66,-.05,25.4)):t<26.3?k3(t,vec4(0,.66,-.05,25.4),vec4(0,1.13,-.05,26.28)):k3(t,vec4(0,1.13,-.05,26.3),vec4(1.7,4.2,.2,26.68)); gPs.x+=.13*sin(t*10.)*ss(25.4,25.5,t)*(1.-ss(26.1,26.3,t)); }
-  if(t>26.42){ gLam=true; gPl=t<27.17?k3(t,vec4(-1.7,4.0,.1,26.42),vec4(-.02,1.52,-.05,26.76)):k3(t,vec4(-.02,1.52,-.05,27.17),vec4(-1.9,3.9,.1,27.39)); }
+  gW=ss(9.0,9.9,t); gE=ss(9.5,12.6,t); gC=ss(13.3,16.6,t); gTrat=t>23.3; gP=ss(23.4,24.8,t); gR=ss(25.4,26.15,t);
+  gFy=mix(1.04,.56,ss(23.4,24.35,t)); gDir=mix(.115,.40,ss(23.65,24.15,t)); gEsq=mix(.115,.40,ss(24.2,24.7,t)); gHx=.5*(gDir+gEsq); gLD=ss(23.85,24.2,t); gLE=ss(24.4,24.74,t); gLim=gLE; // piso e meia largura do preparo acompanham a broca
+  gD=ss(16.9,18.2,t)*(1.-ss(22.8,24.6,t)); gBat=pow(.5+.5*sin(t*2.*PI*2.4),3.); gCura=ss(26.63,26.68,t)*(1.-ss(27.16,27.21,t)); gCv=ss(23.35,23.6,t)*(1.-ss(24.7,24.95,t));
+  float x=ss(20.5,21.2,t)*(1.-ss(22.1,22.75,t)); gPrim=true; gVeu=false; gX=fract(float(uAmostra)*.61803+.31)<x; gBro=gSer=gLam=false;
+  // a broca sobe primeiro e depois sai pela esquerda
+  if(t>22.85&&t<25.36){ gBro=true; gPb=t<23.4?k3(t,vec4(.7,3.9,.1,22.9),vec4(0,1.04,.03,23.4)):t<24.8?vec3(0,gFy+.005,.03):vec3(-2.2*ss(24.98,25.36,t),.565+2.9*ss(24.8,25.35,t),.03+.12*ss(24.8,25.2,t)); float v=1.-ss(24.72,24.86,t); gPb.x+=((gDir-.115)*(1.-ss(24.12,24.36,t))-(gEsq-.115))*v; gPb.z+=.04*cos(t*9.)*gCv*v; }
+  if(t>25.0&&t<26.52){ gSer=true; gPs=t<25.4?k3(t,vec4(2.3,3.7,.1,25.0),vec4(0,.66,-.05,25.4)):t<26.15?k3(t,vec4(0,.66,-.05,25.4),vec4(0,1.13,-.05,26.12)):k3(t,vec4(0,1.13,-.05,26.15),vec4(2.4,4.1,.2,26.5)); gPs.x+=.13*sin((t-25.4)*11.)*ss(25.4,25.5,t)*(1.-ss(25.95,26.15,t)); }
+  if(t>26.2){ gLam=true; gPl=t<27.2?k3(t,vec4(-1.9,4.1,.1,26.2),vec4(-.02,1.52,-.05,26.6)):k3(t,vec4(-.02,1.52,-.05,27.2),vec4(-2.5,4.2,.1,27.55)); }
   gInst=gBro||gSer||gLam; }
 // ---------- anatomia ----------
 float cusp(vec2 q,vec2 c,float h){ q-=c; return h-.72*sqrt(dot(q,q)+.018); }
@@ -36,9 +37,10 @@ float gengiva(vec3 p,float dt){ float a=p.y-gengivaH(p.x,p.z)+.30*pow(max(0.,-p.
 // ---------- lesão e tratamento (só no dente central) ----------
 float buraco(vec3 p){ float r=9.; if(gE<.01) return r; float n=ruido(p*9.)-.5,n2=ruido(p*23.+3.)-.5,e=sqrt(gE); r=sdTubo(p,vec3(.0,1.10,0),vec3(.01,1.0-.10*e-.09*gE,-.06),.058*e+.012*gC,.10*gE+.035*gC)+(.035*n+.02*n2)*gE;
   if(gC>.01){ float j=juncao(p),q=length(vec2(p.x-.01,(p.z+.08)*.95))/(.41*gC+.01),h=.135*gC*(1.-q*q); float l=max(j-.012,-j-h)*.8; if(q>1.) l=max(l,(q-1.)*.4*gC); l=smin(l,sdElips(p-vec3(.01,.735-.02*gC,-.08),vec3(.22,.145,.24)*gC+.01),.06); r=smin(r,l+(.05*n+.035*n2)*gC,.05); } return r; }
-float preparo(vec3 p){ if(gP<.002) return 9.; p-=vec3(.0,(gFy+1.42)*.5,-.03); float hz=mix(.14,.32,gLim); p.x*=1.+.22*p.y; return sdCaixa(p,vec3(gHx,(1.42-gFy)*.5,hz),min(.12,gHx-.005))+.018*(ruido(p*6.+2.)-.5)+.006*ruido(p*25.); }
+float preparo(vec3 p){ if(gP<.002) return 9.; p-=vec3(.5*(gDir-gEsq),(gFy+1.42)*.5,-.03); float hz=mix(.14,.32,gLim); p.x*=1.+.22*p.y; return sdCaixa(p,vec3(gHx,(1.42-gFy)*.5,hz),min(.12,gHx-.005))+.018*(ruido(p*6.+2.)-.5)+.006*ruido(p*25.); }
 float nivel(vec3 p){ return mix(.50,1.34,gR)+.03*sin(p.x*9.+gR*9.)+.025*cos(p.z*11.); }
-float aberto(vec3 p){ if(abs(p.x)>.75||p.y<.25) return .1+max(abs(p.x)-.75,.25-p.y); float a=buraco(p); if(gTrat){ a=min(a+.3*gLim*gLim,preparo(p)); if(gR>0.) a=smax(a,nivel(p)-p.y,.04); if(gR>.995) a=9.; } return a; }
+float limL(vec3 p){ float x=p.x+.16*(ruido(p*7.+5.)-.5)+.09*(ruido(p*19.)-.5)-.35*(p.y-.75); return max(gLE,gLD*ss(-.05-gEsq,.17-gEsq,x)); }
+float aberto(vec3 p){ if(abs(p.x)>.75||p.y<.25) return .1+max(abs(p.x)-.75,.25-p.y); float a=buraco(p); if(gTrat){ float lm=limL(p); a=min(a+.3*lm*lm,preparo(p)); if(gR>0.) a=smax(a,nivel(p)-p.y,.04); if(gR>.995) a=9.; } return a; }
 vec3 local(vec3 p,out bool c){ float i=round(p.x/PASSOX); c=abs(i)<.5; p.x-=i*PASSOX; if(!c) p.x=-p.x; return p; }
 // peça inteira sem o plano de corte; id 2 dente, 3 gengiva
 float CRISTA(vec3 p){ return -.44-.10*cos(p.x*6.129)+.13*(ruido(p*4.)-.5)+.05*(ruido(p*17.)-.5); }
@@ -48,7 +50,7 @@ vec2 corpo(vec3 P){ bool c; vec3 p=local(P,c); float d=dente(p); gDt=d; gCen=c; 
   if(P.z>-.30&&r.x<.02&&P.y<.75){ if(d<g){ if(xc) return r; float w=polpa(p); if(w<.03){ r.x=max(r.x,-w); float b=.016+.035*w/.1+.022*(ruido(p*vec3(17,9,9))-.5); r=mn(r,vec2(max(w+.006,(p.z+b)*.8),10)); } } else if(p.y<-.5&&d>.06){ float w=poros(P,d,p.y); if(w>-.03&&P.z>-.16){ r=vec2(max(r.x,min(w,P.z+.10+.05*ruido(P*7.))),13); } } else if(d<.05&&p.y<-.05) r.x=max(r.x,min(min(d-.006,.045-d),P.z+.018)); }
   return r; }
 // dente diafanizado: casca + polpa + cárie sólidas
-vec2 cena(vec3 p,bool casca){ gSh=9.; vec2 r=corpo(p); if(!gX) return r; bool c=gCen; vec3 q=gLoc; float d=gDt; if(p.z>r.x) r=vec2(p.z,1); if(!c) return r; r.x=min(r.x,PASSOX*.5-abs(q.x)+.008); // não pular para dentro do vizinho
+vec2 cena(vec3 p,bool casca){ gSh=9.; vec2 r=corpo(p); if(!gX) return r; bool c=gCen; vec3 q=gLoc; float d=gDt; if(p.z>r.x) r=vec2(p.z,1); if(!c) return r;
   gSh=d; if(d>.12) return r;
   float o=q.y>.2?aberto(q):9.; float e=smax(d,-o,.025); gSh=e;
   float w=q.y<.8&&d<.0?polpa(q)*.85:9.; if(w<r.x) r=vec2(w,10);
@@ -79,7 +81,7 @@ void veu(vec3 p,vec3 d,float l){ vec3 n=nrm(p,.005,4); float c=clamp(-dot(n,d),0
   float es=1.-exp(-l*.85); gVc=vec3(1.,.87,.64)*((.085+.12*lb)*es+.36*f*(.35+.65*max(n.y+.3,0.)))*mix(1.,.6,r)+vec3(1.,.62,.26)*(1.-exp(-D*1.3))*(.10+.15*lb)+vec3(1.,.86,.62)*.075*exp(-mj*mj)*ss(-.1,.2,p.y)+vec3(1.,.93,.84)*(.42*ss(.90,.995,dot(h,K))+.05*ss(.6,1.,dot(h,K)))+vec3(.7,.9,1.1)*.22*ss(.90,.99,dot(h,R)); gVA=gVc; }
 bool intersecta(vec3 o,vec3 d,float tmax,out float t,out int id){ t=tmax; id=-1; float a,b; bool pc=gPrim;
   { float s=0.,zm=gX?.72:.0005; bool vai=true,face=false; if(!gX&&o.z>0.){ vai=d.z<0.; s=vai?-o.z/d.z:0.; face=true; }
-    if(vai&&s<t&&caixa(o,d,vec3(-3.6,-5.0,-1.9),vec3(3.6,1.45,zm),a,b)){ s=max(s,a); face=(face||a>0.)&&!gX&&s>a-1e-4; b=min(b,t); int N=gX?72:48; bool pr=gX&&gPrim; float se=-1.,es=9.; for(int i=0;i<N&&s<b;i++){ vec2 q=cena(o+d*s,true); int k=int(q.y); if(pr&&se<0.){ if(gSh<1e-3) se=s; } if(q.x<3e-4*(1.+s)){ if(i==0&&face&&q.x<0.&&k!=10){ t=s; id=1; break; } if(q.x<0.||i>0||(gX&&a>0.)){ t=s; id=k; break; } q.x=1.5e-3; } if(pr&&se<0.) q.x=min(q.x,max(gSh*.9,1e-3)); s+=max(q.x*.95,pr&&se>0.?4e-3:6e-4); if(gX&&i==N-1&&q.x<.03&&s<b){ t=s; id=k; } }
+    if(vai&&s<t&&caixa(o,d,vec3(-3.6,-5.0,-1.9),vec3(3.6,1.45,zm),a,b)){ s=max(s,a); face=(face||a>0.)&&!gX&&s>a-1e-4; b=min(b,t); int N=gX?72:48; float dx=abs(d.x)<1e-6?1e-6:d.x,c1=(PASSOX*.5-o.x)/dx,c2=(-PASSOX*.5-o.x)/dx; bool pr=gX&&gPrim; float se=-1.,es=9.; for(int i=0;i<N&&s<b;i++){ vec2 q=cena(o+d*s,true); int k=int(q.y); if(pr&&se<0.){ if(gSh<1e-3) se=s; } if(q.x<3e-4*(1.+s)){ if(i==0&&face&&q.x<0.&&k!=10){ t=s; id=1; break; } if(q.x<0.||i>0||(gX&&a>0.)){ t=s; id=k; break; } q.x=1.5e-3; } if(pr&&se<0.) q.x=min(q.x,max(gSh*.9,1e-3)); float sn=s+max(q.x*.95,pr&&se>0.?4e-3:6e-4); if(gX){ if(s<c1) sn=min(sn,c1+1e-3); if(s<c2) sn=min(sn,c2+1e-3); } s=sn; if(gX&&i==N-1&&q.x<.03&&s<b){ t=s; id=k; } }
       if(se>0.) veu(o+d*se,d,min(t-se,1.5)); } } gPrim=false;
   if(gInst&&caixaInst(o,d,a,b)){ b=min(b,t); float s=a; for(int i=0;i<44&&s<b;i++){ vec2 q=inst(o+d*s); q.x=abs(q.x); if(q.x<3e-4*(1.+s)){ if(i>0){ t=s; id=int(q.y); break; } q.x=1e-3; } s+=max(q.x*.9,5e-4); } 
     }
@@ -95,26 +97,30 @@ float gDl; // dor só no dente central
 void polpaCor(vec3 p,inout Mat m,bool face){ float s=p.x<0.?-1.:1.,cz=ss(.05,-.25,p.y),X=p.x-eixo(s,p.y); vec3 q=vec3(p.x,p.y<0.?p.y*.38:p.y,p.z*.7); vec3 w=q+.10*vec3(ruido(p*5.),ruido(p*5.+7.),0);
   float n=fbm(p*6.,3),R3=ruido(vec3(X*60.,p.y*6.,3)),v1=abs(ruido(w*5.2+1.3)-.5),v2=abs(ruido(w*10.5+4.)-.5),mk=ss(.42,.62,ruido(w*3.1+9.)); float vaso=ss(.034,.014,v1),vaso2=ss(.042,.012,v2)*mix(.35,1.,mk);
   float nx=(X-.018*sin(p.y*5.+s)-.010*sin(p.y*13.))/mix(.020,.010,clamp(-p.y/2.,0.,1.)); float nervo=exp(-nx*nx)*ss(.12,-.15,p.y);
-  vec3 c=mix(vec3(.42,.07,.058),vec3(.66,.21,.16),ss(.25,.75,n)); c*=.80+.12*R3*cz+.16*ruido(p*42.)+.14*fbm(w*7.+2.,3); { float v3=abs(ruido(w*19.+8.)-.5); c=mix(c,vec3(.50,.04,.035),ss(.05,.01,v3)*.5); } c=mix(c,vec3(.27,.018,.025),vaso*.75); c=mix(c,vec3(.56,.035,.03),vaso2*.7); c=mix(c,vec3(.72,.47,.31),nervo*.6);
-  c=mix(c,c*vec3(1.0,.42,.38),gDl*(.45+.55*gBat)); m.cor=c; m.rug=.40; m.molhado=1.; m.sss=.8; m.sssD=vec3(.09,.03,.02);
+  vec3 c=mix(vec3(.42,.07,.058),vec3(.66,.21,.16),ss(.25,.75,n)); c*=.80+.12*R3*cz+.16*ruido(p*42.)+.14*fbm(w*7.+2.,3); { float v3=abs(ruido(w*19.+8.)-.5); c=mix(c,vec3(.50,.04,.035),ss(.05,.01,v3)*.55); float v4=abs(ruido(w*34.+3.)-.5); c=mix(c,vec3(.46,.035,.03),ss(.07,.0,v4)*.28); float fi=ruido(vec3(X*95.+3.*n,p.y*9.,p.z*20.)),fh=ruido(vec3(w.x*62.+9.*fbm(p*4.+6.,2),w.y*12.+4.*ruido(p*8.),p.z*20.)); c*=mix(.93,.88,cz)+mix(.14,.24,cz)*mix(fh,fi,cz); c=mix(c,vec3(.80,.52,.42),mix(.08,.16,cz)*ss(.62,.85,mix(fh,fi,cz))); } c=mix(c,vec3(.27,.018,.025),vaso*.75); c=mix(c,vec3(.56,.035,.03),vaso2*.7); c=mix(c,vec3(.72,.47,.31),nervo*.6);
+  c=mix(c,c*vec3(1.0,.42,.38),gDl*(.45+.55*gBat)); m.cor=c; m.rug=.40; m.molhado=.55; m.sss=.8; m.sssD=vec3(.09,.03,.02);
   float on=0.; if(gDl>0.) for(int i=0;i<3;i++){ float y=.8-3.*fract(uT*.55+float(i)/3.); float k=(p.y-y)/.24; on+=exp(-k*k); }
   m.emis=gDl*(vec3(1.,.70,.42)*nervo*on*.42+vec3(.62,.045,.022)*(.08+.50*gBat)*(.5+n)+vec3(.42,.18,.08)*on*.13*ss(.35,0.,p.y));
   m.n=inclina(m.n,(vec2(ruido(p*13.),ruido(p*13.+9.))-.5)*.42+(vec2(ruido(p*32.),ruido(p*32.+9.))-.5)*.14); }
 void carieCor(vec3 p,float dh,inout Mat m,float amt){ float n=fbm(p*vec3(15,11,15),4),n2=ruido(p*46.); float q=clamp(dh*8.+.55*(n-.5)+.30*(n2-.5),0.,1.); vec3 c=mix(vec3(.022,.010,.006),vec3(.17,.068,.024),ss(.0,.35,q)); c=mix(c,vec3(.42,.21,.075),ss(.3,1.,q)); c*=.65+.8*ruido(p*vec3(60,48,60)); c*=mix(.75,1.15,ss(-.45,-.02,p.z)); m.cor=mix(m.cor,c,amt); m.rug=mix(m.rug,.42+.3*n2,amt); m.sss*=1.-.6*amt; m.sssD=mix(m.sssD,vec3(.05,.02,.01),amt); m.molhado=max(m.molhado,amt*.75*ss(.42,.6,n)); }
 // cor de dente em corte ou nas paredes da cavidade. face: normal +z
+// riscos finos de polimento (cor e brilho); >0 claro
+float riscos(vec2 p){ vec2 a=rot(.62)*p,b=rot(-.38)*p,c=rot(1.35)*p; float s=ss(.80,.93,ruido(vec3(a.x*230.,a.y*3.5,1)))-.8*ss(.82,.94,ruido(vec3(b.x*260.,b.y*4.5,7)))+.7*ss(.84,.95,ruido(vec3(c.x*200.,c.y*3.,4))); return s*ss(.30,.65,ruido(vec3(p*2.6,3))); }
 float gK,gH; // cárie pendente: peso e profundidade
 void denteCor(vec3 p,bool centro,bool face,inout Mat m){ float d=dente(p),j=juncao(p); float n=fbm(p*5.,3); float pol=polpa(p); vec3 s=p;
   if(pol<.004&&p.y<.75&&!(gX&&centro)){ m.cor=vec3(.60,.36,.20); m.rug=.45; m.molhado=.8; m.sss=.6; m.sssD=vec3(.05,.02,.01); return; }
-  float pr=centro&&gTrat&&p.y>.2?preparo(p):9.; bool resina=gR>0.&&pr<.004&&p.y<nivel(p)+.012; float dh=centro&&p.y>.25?buraco(p):9.; float limpa=(1.-gLim)*ss(-.004,.045,pr);
-  if(resina){ float g=ruido(p*70.); m.cor=vec3(.735,.615,.425)*(.93+.05*g+.08*fbm(p*6.,2)); m.cor*=1.-.07*ss(.012,.0,abs(p.y-.72-.03*sin(p.x*8.))); m.rug=mix(.22,.30,g); m.sss=.9; m.sssD=vec3(.075,.05,.03); m.molhado=.35*(1.-gCura); if(face){ float q=abs(pr); m.cor*=mix(.80,1.,ss(.0,.010,q)); } m.emis=gCura*vec3(.012,.06,.30)*exp(-max(0.,1.05-p.y)*2.2); return; }
+  float pr=centro&&gTrat&&p.y>.2?preparo(p):9.; bool resina=gR>0.&&pr<.004&&p.y<nivel(p)+.012; float dh=centro&&p.y>.25?buraco(p):9.; float limpa=(1.-limL(p))*ss(-.004,.045,pr);
+  if(resina){ float g=ruido(p*120.),y=p.y+.10*p.x*p.x+.030*sin(p.x*7.+1.)+.02*(n-.5),l1=ss(.70,.725,y),l2=ss(.90,.925,y); m.cor=mix(vec3(.745,.600,.390),vec3(.735,.625,.445),l1); m.cor=mix(m.cor,vec3(.700,.640,.515),l2); m.cor*=.95+.035*g+.06*fbm(p*7.,3)+.03*ruido(p*vec3(14,90,14));
+    float li=ss(.007,.0,abs(y-.712))+ss(.007,.0,abs(y-.912)); m.cor*=1.-.05*li; m.rug=.24+.12*ruido(p*6.)+.05*g; m.sss=.95; m.sssD=mix(vec3(.095,.065,.040),vec3(.14,.115,.085),l2); m.molhado=.30*(1.-gCura);
+    if(face){ float q=abs(pr); m.cor*=mix(vec3(.86,.80,.70),vec3(1),ss(.0,.007,q)); m.cor*=1.+.035*ss(.022,.010,q); } m.emis=gCura*vec3(.012,.06,.30)*exp(-max(0.,1.05-p.y)*2.2); return; }
   bool esm=j>.007*(ruido(p*34.)-.5)*2.+.010*(ruido(p*9.)-.5)+.10*(1.-ss(-.12,.25,p.y))&&p.y>-.12;
-  if(esm){ float e=clamp(-d/.24,0.,1.); vec3 c=mix(vec3(.53,.555,.545),vec3(.79,.685,.49),ss(.0,.8,e))*mix(.90,1.08,n); float a=atan(p.x,p.y-.25)*1.; float hsb=sin(a*46.+3.*n+e*2.6),ret=sin(d*150.+2.*n); c*=1.+.055*hsb*ss(.10,.7,e)+.025*ret; { float tr=abs(ruido(vec3(a*7.+.4*sin(e*3.),e*.8,5.))-.5); c*=1.-.28*ss(.010,.0,tr)*ss(.85,.3,e); } c*=.95+.10*n; float pf=fibra(a+.05*sin(e*7.),d,150.,.05); c*=.965+.07*pf; m.cor=c; m.rug=.17+.12*n; m.sss=1.; m.sssD=vec3(.17,.145,.11); m.molhado=.22;
+  if(esm){ float e=clamp(-d/.24,0.,1.); vec3 c=mix(vec3(.53,.555,.545),vec3(.79,.685,.49),ss(.0,.8,e))*mix(.90,1.08,n); float a=atan(p.x,p.y-.25)*1.; float hsb=sin(a*46.+3.*n+e*2.6),ret=sin(d*150.+2.*n); float hs=.5+.5*sin(a*58.+4.*n+2.2*sin(e*2.4)+1.5*ruido(p*9.)); c*=1.+(.030*hsb+.075*(hs*hs-.35))*ss(.12,.55,e)*(.5+n)+.030*ret*(.4+ruido(p*7.)); { float tr=abs(ruido(vec3(a*7.+.4*sin(e*3.),e*.8,5.))-.5); c*=1.-.28*ss(.010,.0,tr)*ss(.85,.3,e); } c*=.95+.10*n; float pf=fibra(a+.05*sin(e*7.),d,150.,.05); c*=.945+.11*pf+.045*(ruido(p*160.)-.5); m.cor=c; m.rug=.15+.16*n+.05*pf; m.sss=1.; m.sssD=vec3(.17,.145,.11); m.molhado=.22;
     if(face){ m.cor=mix(m.cor,vec3(.93,.88,.76),ss(.018,.0,abs(j))*.6); m.cor*=mix(vec3(.80,.83,.86),vec3(1),ss(0.,.05,-d)); m.n=inclina(m.n,vec2(pf-.5,0)*.07); }
     if(centro&&gW>0.&&gLim<.99){ float w=length((p-vec3(0,.96,0))*vec3(1.,.75,1.))-(.20*gW+.12*gE); float k=ss(.05,-.06,w+.10*(n-.5))*limpa; m.cor=mix(m.cor,vec3(.93,.915,.87)*(.94+.1*ruido(p*38.)),k*.92); m.rug=mix(m.rug,.62,k); m.sssD=mix(m.sssD,vec3(.025),k); float q=ss(.060,.0,dh+.04*(n-.5))*ss(.12,.55,gE)*limpa; gH=max(dh,0.)*1.2; gK=q*mix(.55,1.,max(gC,ss(.5,1.,gE))); }
     m.emis=centro?gCura*vec3(.012,.06,.30)*exp(-max(0.,1.15-p.y)*2.4):vec3(0); return; }
   // cemento e dentina
   float raiz=ss(.15,-.25,p.y); float sx=p.x<0.?-1.:1.; float r=p.x-eixo(sx,p.y); float sA=atan(p.x,p.y+.35)+.10*sin(pol*4.); float sR=p.y*.9+.28*abs(r)+.02*(n-.5); float q=mix(sA*.62,sR,raiz); float tb=fibra(q,pol,135.,.045),tb2=fibra(q+.3,pol,70.,.05);
-  vec3 c=mix(vec3(.68,.44,.21),vec3(.80,.59,.34),n); c*=.90+.12*tb+.07*tb2; c=mix(c,vec3(.72,.47,.25),ss(.11,.0,pol)*.55); c*=1.-.022*sin(pol*36.+n*4.)*ss(.05,.2,pol); m.cor=c; m.rug=.58+.10*tb; m.sss=.85; m.sssD=vec3(.055,.030,.014); m.molhado=0.;
+  vec3 c=mix(vec3(.68,.44,.21),vec3(.80,.59,.34),n); c*=.875+.15*tb+.10*tb2+.05*(ruido(p*150.)-.5); { float li=mix(j,d*1.1,raiz),w=li*88.+5.*n+1.5*ruido(p*6.); c*=1.+.022*sin(w)*(.3+n)+.030*sin(li*27.+4.*n)-.05*ss(.90,1.,sin(li*19.+3.*n+1.))*n; c*=mix(vec3(.96,.93,.88),vec3(1.03,1.02,1.),fbm(p*2.6+4.,3)*1.6-.3); } c=mix(c,vec3(.72,.47,.25),ss(.11,.0,pol)*.55); c*=1.-.022*sin(pol*36.+n*4.)*ss(.05,.2,pol); m.cor=c; m.rug=.50+.14*tb+.12*n; m.sss=.85; m.sssD=vec3(.055,.030,.014); m.molhado=0.;
   if(face) m.n=inclina(m.n,vec2(1.,.25)*(tb-.5)*mix(.08,.03,raiz)+vec2(0,raiz*(tb-.5)*.08)); if(p.y<-.1&&d>-.045){ m.cor=mix(m.cor,vec3(.74,.62,.43),.8); m.cor*=.9+.2*ruido(vec3(d*160.,p.y*8.,0)); }
   if(centro&&p.y>.2&&limpa>0.){ float al=max(gC,.35*ss(.6,1.,gE)); float h=dh+.07*(n-.5)+.07*(tb2-.5)+.04*(tb-.5); float halo=ss(.30*al,.08*al,h)*al; m.cor=mix(m.cor,vec3(.50,.27,.10),halo*.8*limpa); float k=ss(.13*al,.0,h)*ss(0.,.2,al)*limpa; gK=k; gH=max(dh,0.); } }
 void ossoCor(vec3 p,float dt,float g,inout Mat m){ float w=poros(p,dt,p.y),n=fbm(p*5.,3),f=ruido(p*38.),z=1.-ss(-.085,-.045,p.z+.03*(f-.5)); vec3 osso=mix(vec3(.66,.47,.29),vec3(.86,.70,.50),n)*(.88+.2*f); osso=mix(osso,vec3(.60,.27,.17),.35*ss(-.02,.0,w)+.25*ss(.0,-.05,p.z)); vec3 med=mix(vec3(.30,.022,.018),vec3(.66,.27,.09),ss(.45,.75,ruido(p*8.+8.)))*(.6+.7*ruido(p*31.));
@@ -131,7 +137,7 @@ Mat material_(vec3 p,vec3 d,int id){ Mat m=matPadrao(vec3(0,0,1)); bool c; vec3 
   if(id==10) tipo=2;
   if(tipo==1) denteCor(pd,c,face,m); if(tipo==2) polpaCor(q,m,true); if(tipo==3) gengivaCor(p,g,face,m); if(tipo==4) ossoCor(p,dt,g,m); if(tipo==5){ m.cor=vec3(.62,.40,.27)*(.8+.4*ruido(p*30.)); m.rug=.6; }
   if(id==11){ m.cor=vec3(.4,.2,.07); m.sssD=vec3(.03); gK=1.; gH=.035; } if(gK>0.) carieCor(q,gH,m,gK); if(id==11){ m.cor=mix(vec3(.030,.012,.006),vec3(.125,.050,.018),ss(.35,.7,fbm(q*8.,3)))*(.45+.25*ruido(q*34.)); m.molhado=0.; m.rug=.85; }
-  if(tipo==1&&face){ m.rug=clamp(m.rug+.22*(ruido(q*5.+3.)-.5),.12,.8); if(c&&gCv>0.) m.molhado=max(m.molhado,gCv*.8*ss(.16,.02,min(buraco(q),preparo(q)))); vec2 u=rot(.6)*q.xy,v2=rot(-.35)*q.xy; m.n=inclina(m.n,vec2(.8,.5)*((ruido(vec3(u.x*190.,u.y*5.,1))-.5)*.05+(ruido(vec3(v2.x*150.,v2.y*4.,7))-.5)*.04)+(vec2(ruido(q*3.1),ruido(q*3.1+5.))-.5)*.05); }
+  if(tipo==1&&face){ float rs=riscos(q.xy); m.cor*=1.+.085*rs; m.n=inclina(m.n,vec2(.7,.5)*rs*.10); m.rug=clamp(m.rug+.26*(ruido(q*5.+3.)-.5)+.10*abs(rs),.12,.8); if(c&&gCv>0.) m.molhado=max(m.molhado,gCv*.8*ss(.16,.02,min(buraco(q),preparo(q)))); vec2 u=rot(.6)*q.xy,v2=rot(-.35)*q.xy; m.n=inclina(m.n,vec2(.8,.5)*((ruido(vec3(u.x*190.,u.y*5.,1))-.5)*.05+(ruido(vec3(v2.x*150.,v2.y*4.,7))-.5)*.04)+(vec2(ruido(q*3.1),ruido(q*3.1+5.))-.5)*.05); }
   if(tipo==3&&face) m.cor*=mix(.75,1.,ss(CRISTA(p),CRISTA(p)+.05,q.y));
   if(tipo==2&&gX&&c) m.emis+=m.cor*.03;
   if(id==2){ if(parede){ float r=gTrat?60.:26.; m.n=normalize(m.n+(vec3(ruido(q*r),ruido(q*r+7.),ruido(q*r+13.))-.5)*(gTrat?.10:.75)); }
@@ -161,7 +167,7 @@ int nLuzes(){ return gCura>0.?3:2; }
 Luz luz(int i){ if(i==0) return luzPara(LUZ1,vec3(0,.3,0),vec2(.95,.95),vec3(26.5,22.4,17.2)*mix(1.,.45,gCura)); if(i==1) return luzPara(vec3(3.6,4.7,-4.2),vec3(0,.6,-.4),vec2(1.2,.9),vec3(9,13,18.5)*mix(1.,.6,gCura)); return luzPara(gPl+vec3(0,-.02,0),gPl+vec3(.05,-1.,-.02),vec2(.42),vec3(.9,3.4,17)*gCura); }
 vec3 ambiente_(vec3 d){ vec3 c=mix(vec3(.003,.009,.012),vec3(.013,.038,.044),ss(-.6,.5,d.y+.35*d.x)); return d.z>0.?mix(c,vec3(.065,.072,.085)+vec3(1.5,1.42,1.28)*ss(.34,.04,abs(d.x+.10+.55*(d.y+.25)))*ss(-.75,-.45,d.y)*ss(.35,.05,d.y),ss(0.,.6,d.z)):c; }
 vec3 ambiente(vec3 d){ vec3 c=ambiente_(d); if(gVeu){ gVeu=false; c=c*gVt+gVc; } return c; }
-vec4 ancora(int i){ prepara(uT); float t=uT; vec4 r=vec4(0,0,0,1); if(i==0) r.xyz=vec3(-.44,1.08,0); if(i==1) r.xyz=vec3(.56,.58,0); if(i==2) r.xyz=vec3(eixo(1.,-.8),-.8,0); if(i==3) r=vec4(.0,.62,0,t>11.&&t<24.6); if(i==4) r=vec4(gPb+vec3(0,.3,.1),t>23.1&&t<25.15); if(i==5) r=vec4(-.2,mix(.55,1.,gR),0,t>25.5&&t<27.4); if(i==6) r=vec4(gPl+vec3(-.3,.1,.4),t>26.62&&t<27.25); if(i>6) r.w=0.; return r; }
+vec4 ancora(int i){ prepara(uT); float t=uT; vec4 r=vec4(0,0,0,1); if(i==0) r.xyz=vec3(-.44,1.08,0); if(i==1) r.xyz=vec3(.56,.58,0); if(i==2) r.xyz=vec3(eixo(1.,-.8),-.8,0); if(i==3) r=vec4(.0,.62,0,t>11.&&t<24.6); if(i==4) r=vec4(gPb+vec3(0,.3,.1),t>23.1&&t<25.15); if(i==5) r=vec4(-.2,mix(.55,1.,gR),0,t>25.45&&t<26.3); if(i==6) r=vec4(gPl+vec3(-.3,.1,.4),t>26.62&&t<27.2); if(i>6) r.w=0.; return r; }
 // o véu soma luz sem albedo; entra no albedo do filtro para não riscar os contornos
 #define main principal
 #include "integrador.glsl"
