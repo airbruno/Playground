@@ -38,9 +38,10 @@ def alt(x,z):
     return (T[j,i]*(1-u)+T[j,i+1]*u)*(1-v)+(T[j+1,i]*(1-u)+T[j+1,i+1]*u)*v
 # ---- cocos ----
 P=[] # x,y,z,r, pai, nasc, eixo, along, semente
-def apoio(x,z,r):
+def apoio(x,z,r,fora=-1):
     y=max(alt(x+a*r*.6,z+b*r*.6) for a,b in ((0,0),(1,0),(-1,0),(0,1),(0,-1)))+r*.88
-    for q in P:
+    for j,q in enumerate(P):
+        if j==fora: continue
         d2=(q[0]-x)**2+(q[2]-z)**2; R=(q[3]+r)*.95
         if d2<R*R*.93: y=max(y,q[1]+np.sqrt(R*R-d2))
     return y
@@ -51,30 +52,35 @@ def poe(x,z,r,pai,nasc,ex=None,y=None,al=None):
 def cadeia(x,z,ang,n,t0,dt,curva=.25,teto=1.6):
     pai=-1; r=rng.uniform(.30,.44); k=0; da=0
     while k<n:
-        rr=r*rng.uniform(.9,1.1); y=apoio(x,z,rr)
+        rr=r*rng.uniform(.9,1.1); y=apoio(x,z,rr,pai)
+        if pai>=0:                                                           # o par em divisão fica nivelado; entre pares o desnível é suave
+            y0=P[pai][1]; dy=rr*(.22 if k%2 else .5); chao=alt(x,z)+rr*.8; y=max(chao,np.clip(y,y0-dy,y0+dy))
         if y-alt(x,z)>teto: break
-        i=poe(x,z,rr,pai,t0+k*dt,(np.cos(ang),0.0,np.sin(ang)),y); 
+        i=poe(x,z,rr,pai,t0+k*dt if pai>=0 else antes,(np.cos(ang),0.0,np.sin(ang)),y,rng.uniform(1.0,1.25))   # o primeiro já está lá: nada nasce sem pai
         if pai>=0:
             d=np.array(P[i][:3])-np.array(P[pai][:3]); P[i][6]=d/np.linalg.norm(d)
         pai=i; k+=1; da=da*.6+rng.normal()*curva; ang+=da; passo=rr*(1.62 if k%2 else 1.98)     # pares em divisão: mais juntos
         x+=np.cos(ang)*passo; z+=np.sin(ang)*passo
 def monte(cx,cz,sx,sz,n,t0,t1,teto):
-    base=[len(P)]
+    base=len(P); sementes=5
     for k in range(n):
-        f=np.sqrt((k+1)/n); a=rng.uniform(0,2*np.pi); q=np.sqrt(rng.random())*(.3+.7*f); x=cx+np.cos(a)*q*sx; z=cz+np.sin(a)*q*sz; r=rng.choice([rng.uniform(.25,.36),rng.uniform(.34,.47)])
-        melhor=min(((apoio(xx,zz,r)-.0*0,xx,zz) for xx,zz in [(x+rng.normal()*.35,z+rng.normal()*.35) for _ in range(7)]),key=lambda v:v[0]-alt(v[1],v[2]))
-        y,x,z=melhor
+        r=rng.choice([rng.uniform(.25,.36),rng.uniform(.34,.47)]); C=[]
+        for _ in range(9):
+            if k<sementes: a=rng.uniform(0,2*np.pi); q=np.sqrt(rng.random())*.8; pai=-1; x,z=cx+np.cos(a)*q*sx,cz+np.sin(a)*q*sz
+            else:                                                            # brota de um coco vizinho já existente
+                pai=int(rng.integers(base,len(P))); p=P[pai]; a=rng.uniform(0,2*np.pi); q=(p[3]+r)*rng.uniform(.55,1.); x,z=p[0]+np.cos(a)*q,p[2]+np.sin(a)*q
+                if ((x-cx)/sx)**2+((z-cz)/sz)**2>1.15: continue
+            y=apoio(x,z,r); C.append((y-alt(x,z)+(.5*abs(y-P[pai][1]) if pai>=0 else 0),y,x,z,pai))
+        if not C: continue
+        _,y,x,z,pai=min(C)
         if y-alt(x,z)>teto: continue
-        pai=-1
-        if len(P)>base[0]:
-            ds=[(p[0]-x)**2+(p[1]-y)**2+(p[2]-z)**2 for p in P[base[0]:]]; pai=base[0]+int(np.argmin(ds))
-        t=t0+(t1-t0)*k/n; i=poe(x,z,r,pai,t,y=y)
+        t=antes if pai<0 else t0+(t1-t0)*k/n; i=poe(x,z,r,pai,t,y=y)
         if rng.random()<.35:                                                 # coco em divisão
-            e=P[i][6]; xx,zz=x+e[0]*r*1.15,z+e[2]*r*1.15; P[i][7]=1.05; poe(xx,zz,r*.93,i,t+.25,e,y+e[1]*r*.6,1.05)
+            e=P[i][6]; xx,zz=x+e[0]*r*1.15,z+e[2]*r*1.15; P[i][7]=1.05; poe(xx,zz,r*.93,i,t+.25,e,max(y+e[1]*r*.6,alt(xx,zz)+r*.8),1.05)
 antes=4.0
 cadeia(-5.0,3.4,-.35,6,antes,0); cadeia(-3.6,6.6,2.9,5,antes,0); cadeia(-4.4,.8,.2,6,antes,.0); cadeia(.2,2.2,-1.9,8,antes,.07)
-monte(-.6,-.6,2.6,2.2,150,3.6,6.4,1.9)
-monte(2.6,-2.6,1.3,2.6,75,4.0,6.5,2.6)
+monte(-.6,-.6,2.6,2.2,150,3.6,6.4,1.7)
+monte(2.6,-2.6,1.3,2.6,75,4.0,6.5,2.1)
 monte(-3.8,-3.6,1.9,1.6,75,4.3,6.6,1.7)
 monte(1.6,-7.5,3,2,70,4.2,6.6,1.7)
 monte(-6,-9,3,2.2,55,4.2,6.6,1.7)
@@ -91,7 +97,7 @@ for x,z,h,tl,tf in cr:
     ax=rng.normal(size=3); ax/=np.linalg.norm(ax)
     C+=[x,y+h[1]*.8,z,tl, *h,tf, *ax,rng.uniform(4,7)*rng.choice([-1,1]), rng.uniform(0,6.28),rng.uniform(-.2,.2),rng.uniform(-.22,.22),rng.uniform(.10,.24)]
 np.array(C,'<f4').tofile('dados/bacterias.buf3.bin')
-ALVO=np.exp(-(((X+.7)/2.5)**2+((Z-4.2)/2.0)**2)**1.3)
+ALVO=np.exp(-(((X+.7)/3.1)**2+((Z-4.9)/3.1)**2)**1.3)
 # ---- películas ----
 def pelicula(tt):
     m=np.zeros(sh); hh=np.zeros(sh)
@@ -99,23 +105,24 @@ def pelicula(tt):
         if p[5]>tt: continue
         i0=int((p[0]-p[3]-X0)/DX); i1=int((p[0]+p[3]-X0)/DX)+2; j0=int((p[2]-p[3]-Z0)/DX); j1=int((p[2]+p[3]-Z0)/DX)+2; S=np.s_[max(j0,0):j1,max(i0,0):i1]
         d=np.hypot(X[S]-p[0],Z[S]-p[2])<p[3]; hh[S]=np.where(d,np.maximum(hh[S],p[1]-T[S]-.05*p[3]),hh[S]); m[S]=np.maximum(m[S],d)
-    a=gauss(m,3.4); h=gauss(hh,3.4)/np.maximum(a,.05); g=gauss(m,7); return gauss(h*ss(.05,.7,a)*(.42+.58*ss(.2,.65,g)),3.), g   # coco isolado: só um menisco baixo
+    a=gauss(m,2.6); h=gauss(hh,2.6)/np.maximum(a,.05); g=gauss(m,7); return gauss(h*ss(.05,.7,a)*(.42+.62*ss(.2,.6,g)),1.8), g   # coco isolado: só um menisco baixo
 Tb=gauss(T,9); poca=ruido(sh,16,21); F0=Tb-.085+.05*poca; F0=np.where(np.abs(df)<3,np.maximum(F0,F0*0+gauss(T,9)-.02),F0)
 def sm(a,b,k): h=np.maximum(k-np.abs(a-b),0)/k; return np.maximum(a,b)+h*h*k*.25
 d0,m0=pelicula(4.7); d1,m1=pelicula(9); F1=F0+.03
 for x,z,h,tl,tf in cr: F1=sm(F1,T-.2+.48*np.exp(-((X-x)**2+(Z-z)**2)/(1.5*max(h))**2),.15)      # xarope onde o cristal dissolve
-F0=sm(F0,T-.2+d0*.9+.16*ss(0,.12,d0),.12); F1=sm(F1,T-.2+d1*.9+.16*ss(0,.12,d1),.12); MM=-.0065*np.clip(-Z-3,0,99)**2+.004*X**2; F1=-sm(-F1,-(MM+1.3+.08*poca),.5); F0=-sm(-F0,-(MM+1.2),.5); F1=F1-.26*np.clip(1.2*ALVO,0,1)-.13*ss(4.6,6.2,Z); F0=gauss(F0,1.3); F1=gauss(F1,1.3)
+F0=sm(F0,T-.2+d0*.9+.16*ss(0,.12,d0),.12); F1=sm(F1,T-.2+d1*.97+.16*ss(0,.12,d1),.12); MM=-.0065*np.clip(-Z-3,0,99)**2+.004*X**2; F1=-sm(-F1,-(MM+2.0+.08*poca),.5); F0=-sm(-F0,-(MM+1.9),.5); F1=F1-.03*np.clip(1.2*ALVO,0,1)-.07*ss(5.5,7.5,Z); F0=gauss(F0,1.3); F1=gauss(F1,1.3)
 # ---- erosão ----
 irr=ruido(sh,12,31)*.35+ruido(sh,5,32)*.12
 alvo=ALVO                    # ponto principal, à frente da colônia
 em=np.clip(ss(.28,.85,np.maximum(alvo*1.15,ss(.12,.6,m1)*.75)+irr*.35),0,1)
-f1,f2,idc=voro(X+.12*ruido(sh,8,41),Z+.12*ruido(sh,8,42),.52,7); favo=ss(.03,.42,f2-f1)
+f1,f2,idc=voro(X+.12*ruido(sh,8,41),Z+.12*ruido(sh,8,42),2.3,7); favo=ss(.05,.30,f2-f1)*(.8+.2*ss(.0,.5,f1)); g1,g2,g3=voro(X+.1*ruido(sh,6,43),Z+.1*ruido(sh,6,44),.46,9); grao=ss(.03,.4,g2-g1)*(.3+.7*g3)
 cav=np.zeros(sh)
-for k in range(46):
-    a=r.uniform(0,6.28); q=np.sqrt(r.random()); cx,cz=-.7+np.cos(a)*q*2.3,4.2+np.sin(a)*q*1.8; R=r.uniform(.16,.55); d=np.hypot(X-cx,Z-cz)/R*(1+.22*ruido(sh,6,60+k%5)); cav=np.maximum(cav,R*.95*np.exp(-np.abs(d)**2.6))
-E=em*(.10+.17*favo*(.55+.9*idc)+.035*ruido(sh,2.2,51)+.05*ruido(sh,5,52))+cav*np.clip(alvo*1.3,0,1)+.28*alvo; E=np.maximum(E,0)
-ac=np.clip(np.maximum(ss(.02,.5,m1),alvo*1.1),0,1); col=ss(.1,.6,m1)
-MAC=-.0065*np.clip(-Z-3,0,99)**2+.004*X**2; H0,HA=-2.,3.5                     # altura = H0 + HA*v + curvatura analítica
+for k in range(22):
+    a=r.uniform(0,6.28); q=np.sqrt(r.random()); cx,cz=-.7+np.cos(a)*q*2.3,4.8+np.sin(a)*q*2.6; R=r.uniform(.12,.34); d=np.hypot(X-cx,Z-cz)/R*(1+.22*ruido(sh,6,60+k%5)); cav=np.maximum(cav,R*.95*np.exp(-np.abs(d)**2.6))
+E=em*(.06+.46*favo*(.6+.6*idc)+.13*grao*(.35+.65*favo)+.03*ruido(sh,2.2,51)+.035*ruido(sh,5,52))+cav*np.clip(alvo*1.3,0,1)+.10*alvo; E=np.maximum(E,0)
+ac=np.clip(np.maximum(ss(.02,.45,m1),alvo*1.1*(.22+.6*ss(7.6,1.6,Z)+.13*ruido(sh,10,45))),0,1)   # ordem de chegada do ácido: 1 na colônia, menor longe
+col=ss(.1,.6,m1)
+MAC=-.0065*np.clip(-Z-3,0,99)**2+.004*X**2; H0,HA=-2.,4.2                     # altura = H0 + HA*v + curvatura analítica
 cod=lambda a:(a-MAC-H0)/HA
 def inc(a):                                                                  # inclinação com raiz: precisão fina perto de zero
     gz,gx=np.gradient(a,DX); f=lambda g:.5+.5*np.sign(g)*np.sqrt(np.clip(np.abs(g)/2.5,0,1)); return f(gx),f(gz)
@@ -125,16 +132,16 @@ iT,iE,i1=inc(T),inc(E),inc(F1)
 tex(3,cod(T),E/1.2,cod(F1)); tex(4,*iT,col); tex(5,*iE,em); tex(6,*i1,ac)
 # ---- bolhas (tipo 1, no filme) e gotas (tipo 2, sobre o esmalte) entram na mesma lista ----
 def f1at(M,x,z): return M[int((z-Z0)/DX),int((x-X0)/DX)]
-itens=[]
+itens=[]; Es=gauss(E,5)                                                       # quanto o coco desce com o esmalte
 for p in P:
-    pp=P[p[4]] if p[4]>=0 else p; e=np.array(p[6]); itens.append([p[0],p[1],p[2],p[3], *((np.array(pp[:3])-np.array(p[:3]))*.55),p[5], *(e),p[7], p[8],0,0,0])
+    pp=P[p[4]] if p[4]>=0 else p; e=np.array(p[6]); itens.append([p[0],p[1],p[2],p[3], *((np.array(pp[:3])-np.array(p[:3]))*.85),p[5], *(e),p[7], p[8],0,f1at(Es,p[0],p[2]),0])
 n=0; PX=np.array([p[:3] for p in P]); print('filme cobre',(F0>T).mean(),(F1>T).mean(),flush=True)
 for _ in range(6000):
-    if n>=130: break
+    if n>=190: break
     a=rng.uniform(0,6.28); q=abs(rng.normal())*1.0; k=rng.random()
-    x,z=(-.9+np.cos(a)*q*2.4,3.4+np.sin(a)*q*1.8) if k<.6 else (rng.uniform(-5,5),rng.uniform(-6,3)); 
+    x,z=(-.7+np.cos(a)*q*2.2,3.9+np.sin(a)*q*1.6) if k<.75 else (rng.uniform(-5,5),rng.uniform(-6,3)); 
     if f1at(F1,x,z)-f1at(T,x,z)<.08: continue
-    R=np.exp(rng.normal(np.log(.055),.5)); R=min(R,.13); y=f1at(F1,x,z)-R*rng.uniform(.2,1.1); itens.append([x,y,z,R,0,-R*1.5,0,rng.uniform(6.85,8.9),0,1,0,1,rng.random(),1,0,0]); n+=1
+    R=np.exp(rng.normal(np.log(.07),.5)); R=min(R,.17); y=f1at(F1,x,z)-R*rng.uniform(.2,1.1); itens.append([x,y,z,R,0,-R*1.5,0,rng.uniform(6.85,8.9),0,1,0,1,rng.random(),1,0,0]); n+=1
 n=0
 for _ in range(6000):
     if n>=70: break
@@ -143,7 +150,7 @@ for _ in range(6000):
     R=min(np.exp(rng.normal(np.log(.13),.55)),.36); itens.append([x,f1at(T,x,z)-R*.25,z,R,0,0,0,0,0,1,0,.8,rng.random(),2,0,0]); n+=1
 I=np.array(itens,'<f4').reshape(-1,16); q=lambda v,a,b,n:(np.clip((v-a)/(b-a),0,1)*(2**n-1)+.5).astype('u4')
 sem=(I[:,12]*31.99).astype('u4')                                               # 5 bits de semente
-W=np.stack([q(I[:,0],-16,16,16)|q(I[:,2],-26,15,16)<<16, q(I[:,1],-6,4,16)|q(I[:,3],0,.5,8)<<16|q(I[:,7],4,9.1,8)<<24, q(I[:,4],-2,2,8)|q(I[:,5],-2,2,8)<<8|q(I[:,6],-2,2,8)<<16|q(I[:,11],.75,1.45,3)<<24|sem<<27, q(I[:,8],-1,1,10)|q(I[:,9],-1,1,10)<<10|q(I[:,10],-1,1,10)<<20|I[:,13].astype('u4')<<30],-1); W.astype('<u4').tofile('dados/bacterias.buf0.bin')
+W=np.stack([q(I[:,0],-16,16,16)|q(I[:,2],-26,15,16)<<16, q(I[:,1],-3,3.4,10)|q(I[:,14],0,1.26,6)<<10|q(I[:,3],0,.5,8)<<16|q(I[:,7],4,9.1,8)<<24, q(I[:,4],-2,2,8)|q(I[:,5],-2,2,8)<<8|q(I[:,6],-2,2,8)<<16|q(I[:,11],.75,1.45,3)<<24|sem<<27, q(I[:,8],-1,1,10)|q(I[:,9],-1,1,10)<<10|q(I[:,10],-1,1,10)<<20|I[:,13].astype('u4')<<30],-1); W.astype('<u4').tofile('dados/bacterias.buf0.bin')
 CX,CZ,CS=64,82,.5; cel=[[] for _ in range(CX*CZ)]; topo=np.full(CX*CZ,-99.)
 for i,q in enumerate(I):
     R=q[3]*max(q[11],1)*1.02
