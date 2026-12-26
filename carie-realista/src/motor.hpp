@@ -14,6 +14,9 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#ifdef COM_OIDN
+#include <OpenImageDenoise/oidn.hpp>
+#endif
 using std::string; using std::vector;
 struct Prog { GLuint id=0; GLint u(const char*n)const{ return glGetUniformLocation(id,n); } };
 struct Motor {
@@ -34,7 +37,14 @@ struct Motor {
   // Quadro em sRGB 8 bits, linha de cima primeiro. obt = tempo de obturador aberto (s).
   void quadro(const string&cena,float t,int spp,int q,vector<uint8_t>&o,float exp_=1,float obt=1/60.f){ usa(cena); Prog P=pr[cena]; passo(fAc,W,H); glClearColor(0,0,0,0); glClear(GL_COLOR_BUFFER_BIT); glEnable(GL_BLEND); glBlendFunc(GL_CONSTANT_ALPHA,GL_ONE); glBlendColor(0,0,0,1.f/spp); glUniform2f(P.u("uRes"),W,H); glUniform1i(P.u("uModo"),0); glUniform1i(P.u("uQuadro"),q);
     for(int s=0;s<spp;s++){ glUniform1i(P.u("uAmostra"),s); glUniform1f(P.u("uT"),t+obt*((s+.5f)/spp-.5f)); tri(); glFinish(); } glDisable(GL_BLEND);
-    glUseProgram(filtro.id); glBindTextureUnit(1,tAc[1]); glBindTextureUnit(2,tAc[2]); int d=0; auto F=[&](GLuint s,int e,int k,float fo){ passo(fF[d],W,H); glBindTextureUnit(0,s); glUniform1i(filtro.u("uEtapa"),e); glUniform1i(filtro.u("uPasso"),k); glUniform1f(filtro.u("uForca"),fo); tri(); d^=1; return tF[d^1]; }; GLuint a=F(tAc[0],0,1,1); float f0=1.6f/std::max(1.f,spp/8.f); for(int k=0;k<4;k++) a=F(a,1,1<<k,std::max(.12f,f0/(1<<k))); a=F(a,2,1,1);
+    GLuint a;
+#ifdef COM_OIDN
+    // Redutor de ruído de rede neural (Intel Open Image Denoise), guiado por albedo e normal
+    static oidn::DeviceRef dv; static oidn::FilterRef fi; static oidn::BufferRef bc,ba,bn; static vector<float> tn; const size_t N=size_t(W)*H; if(!dv){ dv=oidn::newDevice(oidn::DeviceType::CPU); int nt=getenv("LP_NUM_THREADS")?atoi(getenv("LP_NUM_THREADS")):0; dv.set("numThreads",nt); dv.set("setAffinity",false); dv.commit(); bc=dv.newBuffer(N*16); ba=dv.newBuffer(N*16); bn=dv.newBuffer(N*16); fi=dv.newFilter("RT"); fi.setImage("color",bc,oidn::Format::Float3,W,H,0,16); fi.setImage("albedo",ba,oidn::Format::Float3,W,H,0,16); fi.setImage("normal",bn,oidn::Format::Float3,W,H,0,16); fi.setImage("output",bc,oidn::Format::Float3,W,H,0,16); fi.set("hdr",true); fi.commit(); const char*e; if(dv.getError(e)!=oidn::Error::None){ fprintf(stderr,"OIDN: %s\n",e); exit(1); } }
+    glGetTextureImage(tAc[0],0,GL_RGBA,GL_FLOAT,N*16,bc.getData()); glGetTextureImage(tAc[1],0,GL_RGBA,GL_FLOAT,N*16,ba.getData()); glGetTextureImage(tAc[2],0,GL_RGBA,GL_FLOAT,N*16,bn.getData()); fi.execute(); glTextureSubImage2D(tF[0],0,0,0,W,H,GL_RGBA,GL_FLOAT,bc.getData()); a=tF[0];
+#else
+    glUseProgram(filtro.id); glBindTextureUnit(1,tAc[1]); glBindTextureUnit(2,tAc[2]); int d=0; auto F=[&](GLuint s,int e,int k,float fo){ passo(fF[d],W,H); glBindTextureUnit(0,s); glUniform1i(filtro.u("uEtapa"),e); glUniform1i(filtro.u("uPasso"),k); glUniform1f(filtro.u("uForca"),fo); tri(); d^=1; return tF[d^1]; }; a=F(tAc[0],0,1,1); float f0=1.6f/std::max(1.f,spp/8.f); for(int k=0;k<4;k++) a=F(a,1,1<<k,std::max(.12f,f0/(1<<k))); a=F(a,2,1,1);
+#endif
     glUseProgram(halo.id); glUniform2f(halo.u("uRes"),W/4,H/4); passo(fB[0],W/4,H/4); glBindTextureUnit(0,a); glUniform2f(halo.u("uDir"),4.f/W,0); tri(); passo(fB[1],W/4,H/4); glBindTextureUnit(0,tB[0]); glUniform2f(halo.u("uDir"),0,4.f/H); tri();
     glUseProgram(final_.id); passo(fS,W,H); glBindTextureUnit(0,a); glBindTextureUnit(1,tB[1]); glUniform2f(final_.u("uRes"),W,H); glUniform1f(final_.u("uExp"),exp_); glUniform1f(final_.u("uHalo"),.07f); glUniform1f(final_.u("uGrao"),.012f); glUniform1i(final_.u("uQuadro"),q); tri();
     vector<uint8_t> b(size_t(W)*H*3); glReadPixels(0,0,W,H,GL_RGB,GL_UNSIGNED_BYTE,b.data()); o.resize(b.size()); for(int y=0;y<H;y++) std::copy_n(&b[size_t(H-1-y)*W*3],W*3,&o[size_t(y)*W*3]); }
