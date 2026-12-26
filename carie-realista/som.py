@@ -354,7 +354,7 @@ def coracao():
         return pontas(s * (1 - np.exp(-k / .006)) * np.exp(-k / d), .001, .08)
     for i in range(41, 55):
         tk = i / 2.4 + .085
-        g = np.interp(tk, [17.0, 18.2, 20.6, 22.5], [.8, 1, .9, .5])
+        g = np.interp(tk, [17.0, 18.2, 20.9, 22.4], [.8, 1, 1, 1.35])
         poe(buf, baque(95, 52, .075), tk, .36 * g)
         poe(buf, baque(120, 68, .045), tk + .145, .17 * g)
     return banda(buf, None, 900)
@@ -388,10 +388,10 @@ def brilho():
 def broca():
     """Caneta de alta rotação: gira, cai sob carga, solta. Fundamental abaixo de 3 kHz para não ferir."""
     r = rng("broca")
-    f = curva([(22.95, 700), (23.32, 2850), (23.42, 2850), (23.55, 2380), (23.85, 2520), (24.0, 2260),
-               (24.3, 2480), (24.45, 2230), (24.75, 2430), (24.88, 2800), (25.18, 900)])
-    carga = curva([(23.38, 0), (23.52, 1), (23.78, .55), (24.0, 1), (24.28, .55), (24.45, 1), (24.72, .6), (24.92, 0)])
-    amp = curva([(22.95, 0), (23.25, .9), (24.85, 1), (24.95, .8), (25.2, 0)])
+    f = curva([(22.95, 700), (23.32, 2850), (23.40, 2850), (23.53, 2380), (23.75, 2500), (23.95, 2260),
+               (24.12, 2460), (24.18, 2750), (24.30, 2300), (24.45, 2230), (24.62, 2400), (24.78, 2800), (24.88, 2800), (25.2, 800)])
+    carga = curva([(23.38, 0), (23.50, 1), (23.75, .6), (23.95, 1), (24.12, .6), (24.17, .1), (24.28, 1), (24.45, 1), (24.62, .7), (24.76, 0)])   # lado direito, depois o esquerdo
+    amp = curva([(22.95, 0), (23.25, .9), (24.8, 1), (24.95, .7), (25.2, 0)])
     f = f * (1 + .0035 * flutua(r, 60) + .004 * carga * flutua(r, 25))
     fase = TAU * np.cumsum(f) / SR
     tom = .55 * np.sin(fase) + .20 * np.sin(2 * fase + .4) + .05 * np.sin(3 * fase) + .30 * np.sin(fase / 2) + .14 * np.sin(fase / 4 + 1)
@@ -403,25 +403,25 @@ def broca():
     s += .075 * normal(desb) * (carga * grao)[:, None]
     # água: chiado largo com gotas
     agua = banda(rosa(r, N, .25), 900, 8500)
-    env = curva([(22.98, 0), (23.2, .8), (24.9, 1), (25.25, 0)])
+    env = curva([(23.33, 0), (23.48, .9), (24.7, 1), (24.97, 0)])
     agua = .042 * normal(agua) * (env * np.clip(1 + .28 * flutua(r, 35), .2, 2))[:, None]
     buf = s * amp[:, None]
-    for tk in r.uniform(23.1, 25.15, 60):
+    for tk in r.uniform(23.42, 24.95, 50):
         poe(agua, bolha(r.uniform(700, 2600), r.uniform(.004, .012), .4), tk, .022 * r.uniform(.3, 1), r.uniform(-.9, .9))
     return banda(buf, None, 6500) + agua
 
 def resina():
     r = rng("resina")
     buf = vazio()
-    env = curva([(25.38, 0), (25.55, 1), (26.2, .9), (26.52, 0)])
-    fc = curva([(25.3, 330), (25.8, 620), (26.1, 480), (26.55, 900)]) * 2 ** (.18 * flutua(r, 9))
+    env = curva([(25.38, 0), (25.52, 1), (26.02, .9), (26.17, .25), (26.4, 0)])
+    fc = curva([(25.3, 330), (25.7, 620), (25.95, 480), (26.4, 900)]) * 2 ** (.18 * flutua(r, 9))
     x = varre(rosa(r, N, .4), fc, .30) + .5 * varre(rosa(r, N, .4), fc * 2.7, .22)
     viscoso = np.clip(1 + .55 * flutua(r, 22), .1, 2.5)
     buf += .085 * normal(x) * (env * viscoso)[:, None] * .45
-    for tk in np.sort(r.uniform(25.45, 26.45, 15)):
+    for tk in np.sort(r.uniform(25.44, 26.18, 13)):
         poe(buf, bolha(r.uniform(280, 750), r.uniform(.012, .03), r.uniform(-.3, .5)), tk, .05 * r.uniform(.4, 1), r.uniform(-.3, .3))
     k = np.arange(int(.06 * SR)) / SR                                   # clique da pistola
-    for tk, g in ((25.4, 1), (26.5, .7)):
+    for tk, g in ((25.4, 1), (26.15, .7)):
         s = (np.sin(TAU * 1900 * k) + .6 * np.sin(TAU * 3100 * k) + .4 * r.standard_normal(len(k))) * np.exp(-k / .004)
         poe(buf, pontas(s, .0005, .02), tk, .07 * g, .1)
     return buf
@@ -431,9 +431,9 @@ def luz():
     def bip(f, d):
         k = np.arange(int(d * SR)) / SR
         return (np.sin(TAU * f * k) + .12 * np.sin(TAU * 2 * f * k)) * np.minimum(1, np.minimum(k / .008, (d - k) / .03))
-    poe(buf, bip(1760, .11), 26.70, .060, .1)
-    poe(buf, bip(2217, .07), 27.14, .055, .1)
-    env = curva([(26.7, 0), (26.82, 1), (27.3, 1), (27.42, 0)])
+    poe(buf, bip(1760, .11), 26.63, .060, .1)
+    poe(buf, bip(2217, .07), 27.21, .045, .1)
+    env = curva([(26.62, 0), (26.69, 1), (27.16, 1), (27.22, 0)])
     hum = .5 * np.sin(TAU * 220 * T) + .3 * np.sin(TAU * 440.7 * T) + .12 * np.sin(TAU * 881 * T)
     vent = normal(banda(rng("luz").standard_normal((N, 2)), 500, 2400))
     return buf + env[:, None] * (.045 * hum[:, None] + .012 * vent)
