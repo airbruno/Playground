@@ -1,0 +1,3 @@
+// Renderiza um bloco de quadros de uma cena: render <cena> <q0> <q1> <larg> <alt> <amostras> <ancoras.txt> > rgb24
+#include "motor.hpp"
+int main(int c,char**v){ if(c<8){ fprintf(stderr,"uso: render <cena> <q0> <q1> <larg> <alt> <amostras> <ancoras.txt>\n"); return 1; } Motor m(atoi(v[4]),atoi(v[5])); FILE*a=fopen(v[7],"w"); vector<uint8_t> o; for(int q=atoi(v[2]);q<atoi(v[3]);q++){ float t=q/30.f; m.quadro(v[1],t,atoi(v[6]),q,o); fwrite(o.data(),1,o.size(),stdout); auto k=m.ancoras(v[1],t); fprintf(a,"%d",q); for(int i=0;i<8;i++) fprintf(a," %.5f %.5f %.0f",k[i*4],k[i*4+1],k[i*4+3]>.5f&&k[i*4+2]>0?1.f:0.f); fprintf(a,"\n"); } fclose(a); }
