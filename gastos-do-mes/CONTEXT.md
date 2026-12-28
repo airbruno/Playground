@@ -44,3 +44,14 @@ _Avoid_: Reserva, caixa
 
 **Repasse**:
 Dinheiro que entra e sai inteiro para outra pessoa. Não é renda nem gasto.
+
+**Patrimônio**:
+Tudo o que está investido, visto como um valor só do casal, sem separar de quem é cada parte: ações, outros e previdência.
+_Avoid_: Saldo, carteira
+
+**Ganho**:
+Dividendos, juros e rendimentos que um investimento paga. Não é renda, mesmo quando cai em dinheiro.
+_Avoid_: Lucro, provento
+
+**Previdência**:
+Plano descontado do salário antes de ele cair. É patrimônio, mas não faz parte da renda nem do investido da renda.
