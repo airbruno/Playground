@@ -5,7 +5,7 @@ App pessoal que compara, mês a mês, a renda com os gastos e mostra quanto da r
 ## Language
 
 **Renda**:
-Dinheiro novo que caiu no mês e pode ser gasto: salário, diárias, 13°, contribuição da casa e presentes.
+Dinheiro novo do casal que caiu no mês: salário, diárias, 13°, o que o outro cônjuge envia e presentes.
 _Avoid_: Entrada, receita
 
 **Gasto**:
