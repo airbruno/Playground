@@ -20,7 +20,7 @@ PLANOS = [
  ('*Isola|o dente,/aplica *ácido,/*adesivo/e *resina,|e endurece|com *luz.', .3),
  ('Ajusta|a *mordida|e dá *polimento.', .3),
  ('A restauração|fecha o buraco,|mas *não cura|a doença.', .3),
- ('Escove|com *flúor|duas vezes|ao dia,/menos *açúcar/e *retorno.', .7)]
+ ('Escove|com *flúor|ao acordar|e após todas|as *refeições,/menos *açúcar/e *retorno.', .7)]
 voz = PiperVoice.load(sys.argv[1]); SR = voz.config.sample_rate; cfg = SynthesisConfig(length_scale=.98)
 t, S, trilha, leg = 0., [], [], []
 for txt, pausa in PLANOS:

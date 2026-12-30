@@ -10,6 +10,6 @@ boca 0 146
 bacterias 138 281
 dente 273 830
 boca 822 900
-macro 0 1270
+macro 0 1314
 X
 } | xargs -P "${JOBS:-4}" -L1 bash -c 'set -o pipefail; bloco "$@"' _

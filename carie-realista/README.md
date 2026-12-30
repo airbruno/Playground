@@ -26,7 +26,7 @@ python3 -I gerar_boca.py <pasta com a8c42_base.obj e x/targets.npz>
 
 ## Versão macro, roteiro técnico (`out/carie_macro.mp4`)
 
-Causa, diagnóstico e tratamento em 53 s, narrados, no estilo de [`style-macro.md`](../style-macro.md). O conteúdo segue [`roteiro-tecnico.md`](roteiro-tecnico.md), com as fontes.
+Causa, diagnóstico e tratamento em 55 s, narrados, no estilo de [`style-macro.md`](../style-macro.md). O conteúdo segue [`roteiro-tecnico.md`](roteiro-tecnico.md), com as fontes.
 
 ```
 python narrar_macro.py <voz.onnx>                                            # voz, legendas e tempo dos planos
