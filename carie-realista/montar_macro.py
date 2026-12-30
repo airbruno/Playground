@@ -54,7 +54,7 @@ def legenda(t, cor, esc):
 cache = {}; Y = int(H*.70)-105
 blocos = sorted(glob.glob(D+'/macro_*[0-9].mkv')); open(D+'/lista.txt', 'w').write(''.join(f"file '{os.path.abspath(b)}'\n" for b in blocos))
 ent = subprocess.Popen(['ffmpeg', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', D+'/lista.txt', '-vf', f'scale={W}:{H}:flags=lanczos,unsharp=5:5:0.45', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
-sai = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', 'build/macro_mix.wav', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=5', '-ar', '48000', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', SAIDA], stdin=subprocess.PIPE)
+sai = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', 'build/macro_mix.wav', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=5', '-ar', '48000', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', SAIDA], stdin=subprocess.PIPE)
 for q in range(N):
     b = ent.stdout.read(W*H*3)
     if len(b) < W*H*3: print('faltam quadros a partir de', q); break
