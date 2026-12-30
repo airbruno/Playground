@@ -1,4 +1,4 @@
-# Cárie: roteiro técnico (proposta) e o que muda em relação aos vídeos atuais
+# Cárie: roteiro técnico e o que muda em relação aos vídeos atuais
 
 Pesquisa feita em 30/12/2026 em PubMed, Cochrane e documentos do Ministério da Saúde. De alguns artigos li só o resumo; está indicado abaixo.
 
@@ -16,7 +16,7 @@ Pesquisa feita em 30/12/2026 em PubMed, Cochrane e documentos do Ministério da 
 | Restauração | resina e luz | isolamento, ácido fosfórico a 37% no esmalte por 15 s, adesivo, resina, luz, ajuste da mordida e polimento | 10, 11 |
 | Depois | flúor e menos açúcar | igual, mais escovação 2x ao dia e retorno conforme o risco; restaurar não encerra a doença | 3, 7, 12, 13 |
 
-## Roteiro proposto (~50 s)
+## Roteiro (aprovado, 53 s)
 
 1. Cárie não começa com um buraco.
 2. Bactérias grudadas no dente transformam açúcar em ácido.
@@ -28,7 +28,7 @@ Pesquisa feita em 30/12/2026 em PubMed, Cochrane e documentos do Ministério da 
 8. Na cavidade, ele limpa bem as paredes. No fundo, perto do nervo, preserva dentina para não expor a polpa.
 9. Isola o dente, aplica ácido, adesivo e resina, e endurece com luz.
 10. Ajusta a mordida e dá polimento.
-11. A restauração fecha o buraco, mas não cura a doença. Flúor duas vezes ao dia, menos açúcar e retorno.
+11. A restauração fecha o buraco, mas não cura a doença. Escove com flúor duas vezes ao dia, menos açúcar e retorno.
 
 ## Fontes
 
