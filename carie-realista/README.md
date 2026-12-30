@@ -23,3 +23,18 @@ python3 -I gerar_boca.py <pasta com a8c42_base.obj e x/targets.npz>
 - A pessoa é fictícia: a pele e os lábios partem da malha CC0 do MakeHuman; dentes, gengiva e língua são procedurais.
 - É uma ilustração educativa, não um exame. Tempo e escala foram comprimidos: a cárie real leva meses ou anos, e os cristais de açúcar são muito maiores que uma bactéria.
 - O ácido real é incolor; o tom amarelado é um recurso didático.
+
+## Versão macro (`out/carie_macro.mp4`)
+
+A mesma história em 21 s, narrada, no estilo de [`style-macro.md`](../style-macro.md): close brilhante, fundo verde-petróleo, corte seco a cada ~2 s e legenda palavra a palavra. O último quadro emenda no primeiro.
+
+```
+python narrar_macro.py <voz.onnx>                                  # voz, legendas e tempo dos planos
+CENAS=macro DIR=build/macro_final BLOCO=8 ./renderizar.sh 720 1280 6
+python3 montar_macro.py build/macro_final                          # efeitos, legendas e vídeo final
+```
+
+- Cena: `shaders/macro.frag`. Voz: Piper `pt_BR-cadu-medium`; os instantes das palavras vêm do faster-whisper.
+- Mudar o texto muda `shaders/macro_tempos.glsl`, então os planos precisam ser renderizados de novo.
+- Fonte das legendas: Archivo Black (licença OFL, em `fontes/`).
+- Germes verdes e ácido amarelo são recursos didáticos. O dentista decide o tratamento: se o nervo estiver inflamado, pode ser preciso tratar o canal.

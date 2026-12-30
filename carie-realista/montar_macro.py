@@ -23,7 +23,7 @@ poe(S[0]+.0, sopro(.7, 300, 3000), .3); poe(S[0]+.72, cubo(), 1.); poe(S[0]+.72,
 poe(S[1]+.58, cubo(), .8); [poe(S[1]+.05+i*.045, bolha(380+60*(i*7 % 9)), .20) for i in range(12)]
 [poe(S[1]+1.35+i*.055+r.uniform(0, .03), bolha(600+r.uniform(0, 700)), .16) for i in range(18)]; x = eixo(1.1); poe(S[1]+1.35, faixa(r.standard_normal(len(x)), 3000, 9000)*np.sin(np.pi*x/1.1), .16)
 x = eixo(1.5); poe(S[2]+.2, faixa(r.standard_normal(len(x)), 3500, 11000)*np.sin(np.pi*x/1.5)**.5, .16)
-[poe(S[3]+t, pancada(60, .3)*.6+cubo()*.35, .5) for t in (.5, 1.05, 1.6, 2.1, 2.5)]
+for t in (.5, 1.05, 1.6, 2.1, 2.5): poe(S[3]+t, pancada(60, .3), .3); poe(S[3]+t, cubo(), .18)
 [poe(S[4]+(k+.25+1/(2*np.pi))/2.1, pancada(52, .35), .95) for k in range(1, 4)]
 poe(S[5]+.02, pancada(48, .6), 1.2); poe(S[5]+.1, sopro(.45, 200, 2500), .5)
 x = eixo(S[7]-S[6]); f = 780+60*np.sin(x*7)-130*np.clip((x-.4)*4, 0, 1); fase = 2*np.pi*np.cumsum(f)/SR; poe(S[6], (np.sin(fase)+.4*np.sin(2*fase)+.2*np.sin(3*fase)+.5*faixa(r.standard_normal(len(x)), 2000, 7000))*np.minimum(1, x*6)*np.clip((x[-1]-x)*12, 0, 1), .07)

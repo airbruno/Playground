@@ -81,15 +81,16 @@ Mat material(vec3 P,vec3 d,int id){ Mat m=matPadrao(normalSdf(P,id==1?.004:.003)
   if(id==15){ m.cor=vec3(.2,.3,.6); m.emis=gLuzAz*vec3(.6,2.,7.); return m; } return m; }
 // ---------- roteiro ----------
 float K(float a,float b){ return ss(a,b,gU); }
-void prepara(float t){ gS_=9; for(int i=0;i<10;i++) if(t<S[i+1]){ gS_=i; break; } gU=t-S[gS_]; float D=S[gS_+1]-S[gS_]; gUn=gU/D; gCorte=gS_>=2&&gS_<=4; gPrim=true;
+void prepara(float t){ float tb=floor(t*30.+.5)/30.+1e-3; gS_=9; for(int i=0;i<10;i++) if(tb<S[i+1]){ gS_=i; break; } gU=max(t-S[gS_],0.); // o plano vem do quadro, para o borrão não atravessar o corte
+  float D=S[gS_+1]-S[gS_]; gUn=gU/D; gCorte=gS_>=2&&gS_<=4; gPrim=true;
   gA=gE=gC=gD=gBat=gL=gR=gAc=gBa=gLuzAz=0.; gBro=gSer=gEsc=false; gPb=gPe=vec3(0); for(int i=0;i<4;i++) gCu[i]=vec4(0); gTeto=1.5; gFrente=gCorte?.06:3.;
-  if(gS_==0){ gA=1.; gTeto=5.; float q=K(.10,.75); gCu[0]=vec4(mix(vec3(.02,1.60,.05),vec3(.0,.93,-.02),q*q),mix(1.,.72,K(.5,1.1))); for(int i=1;i<4;i++){ float f=float(i); gCu[i]=vec4(-1.9+1.45*f*.9,3.3+.75*f-3.4*gU-1.2*gU*gU+.6*f*0.,.5-.5*h11(f*3.),1.); if(gCu[i].y<-.6) gCu[i].w=0.; } }
+  if(gS_==0){ gA=1.; gTeto=5.; float q=K(.10,.75); gCu[0]=vec4(mix(vec3(.02,1.60,.05),vec3(.0,.93,-.02),q*q),mix(1.,.72,K(.5,1.1))); for(int i=1;i<4;i++){ float f=float(i); gCu[i]=vec4(-1.9+1.45*f*.9,3.3+.75*f-3.4*gU-1.2*gU*gU+.6*f*0.,-1.75-.4*h11(f*3.),1.); if(gCu[i].y<-.2) gCu[i].w=0.; } }
   if(gS_==1){ gBa=1.; gAc=K(1.35,2.3); gTeto=3.5; for(int i=0;i<13;i++){ float f=float(i),a=f*2.4,r=.13+.145*sqrt(f)*.95; vec2 q=vec2(cos(a),sin(a)*.95)*r*(1.+.22*gAc); q.y+=ZC+.03; float lv=mix(.70,1.13,gAc); gPos[i]=vec3(q.x,max(oclusal(q.x,q.y,.14),lv*step(.01,gAc)-.02)+.045+.012*sin(uT*9.+f*2.),q.y); gPos[i].xz+=.015*vec2(sin(uT*5.+f),cos(uT*4.3+f*2.)); gVi[i]=ss(.0,.25,gU+.35-h11(f*7.)*.55)*(1.+.12*sin(uT*8.+f*1.7)); } float q=K(.15,.6); gCu[0]=vec4(.05,mix(2.9,1.30,q)-.15*K(.8,1.5),-.15,mix(1.25,.0,K(.75,1.55))); }
   if(gS_==2) gE=mix(.12,1.,K(.2,1.7)); if(gS_==3){ gE=1.; gC=mix(.10,1.,K(.35,2.9)); } if(gS_==4){ gE=gC=1.; gD=K(.35,1.1); gBat=pow(.5+.5*sin(gU*2.*PI*2.1-1.),3.); }
   if(gS_==5) gA=1.; if(gS_==6){ gA=1.; gTeto=4.5; gL=K(.45,1.55); gBro=true; float v=K(0.,.4); gPb=mix(vec3(1.5,2.6,.2),vec3(.0,.82,-.02),v)+vec3(.15*sin(gU*8.),.03*sin(gU*13.),.12*cos(gU*8.))*v; }
   if(gS_==7){ gA=1.; gL=1.; gTeto=4.5; gR=K(.12,.85); float s=K(.85,1.05); gSer=s<.99; gPb=mix(vec3(.05,mix(.72,1.12,gR),0.),vec3(2.4,3.4,.2),s)+vec3(.1*sin(gU*9.),0,.08*cos(gU*9.))*(1.-s); gLuzAz=K(1.0,1.12); }
   if(gS_==8){ gTeto=4.; gEsc=true; gPe=vec3(-.35+.42*sin(gU*8.5),1.09+2.2*(1.-K(-.25,.2))+2.4*K(1.75,2.25),.02); }
-  if(gS_==9){ gTeto=5.; float D=S[10]-S[9]; gA=ss(D-.42,D-.02,gU); gCu[0]=vec4(.02+.25*(1.-gUn),1.60+4.*(1.-gUn)*(1.-gUn*gUn),.05,1.); for(int i=1;i<4;i++){ float f=float(i),u=gU-D; gCu[i]=vec4(-1.9+1.45*f*.9,3.3+.75*f-3.4*u,.5-.5*h11(f*3.),1.); } } }
+  if(gS_==9){ gTeto=5.; float D=S[10]-S[9]; gA=ss(D-.42,D-.02,gU); gCu[0]=vec4(.02+.25*(1.-gUn),1.60+4.*(1.-gUn)*(1.-gUn*gUn),.05,1.); for(int i=1;i<4;i++){ float f=float(i),u=gU-D; gCu[i]=vec4(-1.9+1.45*f*.9,3.3+.75*f-3.4*u,-1.75-.4*h11(f*3.),1.); } } }
 Camera camera(float t){ prepara(t); vec3 al; float h,g,a,rl=0.,ab=.17; bool perto=false;
   if(gS_==0||gS_==8||gS_==9||gS_==5){ al=vec3(-.22,.66,0); h=3.75; g=.66; a=.56; rl=.26; float z=gS_==0?gUn*.07:gS_==8?.05*gUn:gS_==9?-.06*(1.-gUn):0.; h*=1.-z; if(gS_==5){ float k=K(.12,.50); h=mix(3.75,1.75,k)*(1.-.03*gUn); al=mix(al,vec3(.0,.90,-.02),k); a=mix(a,.80,k); rl=mix(rl,.18,k); ab=mix(.17,.10,k); } }
   else if(gS_==1||gS_==6||gS_==7){ al=vec3(0,.93,-.12); h=gS_==1?2.35:2.6; h*=1.-.06*gUn; g=gS_==1?.35-.12*gUn:-.12+.05*gUn; a=gS_==1?.80:.78; rl=.14; ab=.10; }
