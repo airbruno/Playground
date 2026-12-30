@@ -1,0 +1,17 @@
+# Catálogo de vídeos
+
+Nove vídeos finais, em ordem de produção. Todos em Full HD (1920×1080 na horizontal, 1080×1920 na vertical).
+
+| # | Vídeo | Tema | Data | Duração | Formato | Som | Tamanho |
+|---|---|---|---|---|---|---|---|
+| 1 | [windfree_cfd.mp4](windfree-cfd/out/windfree_cfd.mp4) | Split comum × WindFree em uma sala com sofá | 24/12/2026 | 0:53 | horizontal, 30 fps | sem áudio | 31 MB |
+| 2 | [suite_cfd.mp4](windfree-cfd/out/suite_cfd.mp4) | Split comum × WindFree na suíte, vistas lateral e de cima | 24/12/2026 | 0:41 | horizontal, 30 fps | sem áudio | 28 MB |
+| 3 | [ventilador_apto.mp4](windfree-cfd/out/ventilador_apto.mp4) | Onde pôr o ventilador para refrescar a sala do apartamento | 24/12/2026 | 1:04 | horizontal, 30 fps | sem áudio | 13 MB |
+| 4 | [lutero_caetano.mp4](lutero-caetano/out/lutero_caetano.mp4) | Fé e obras: Lutero e Caetano | 26/12/2026 | 1:44 | horizontal, 30 fps | sem áudio | 5 MB |
+| 5 | [lutero_caetano_narrado.mp4](lutero-caetano/out/lutero_caetano_narrado.mp4) | O mesmo, narrado | 26/12/2026 | 1:50 | horizontal, 30 fps | narração | 7 MB |
+| 6 | [carie_realista.mp4](carie-realista/out/carie_realista.mp4) | O que é a cárie, estilo realista | 26/12/2026 | 0:30 | vertical, 30 fps | trilha e efeitos | 38 MB |
+| 7 | [ar_condicionado.mp4](ar-condicionado/out/ar_condicionado.mp4) | Qual ar-condicionado comprar: motores e formatos | 27/12/2026 | 1:40 | vertical, 60 fps | música e efeitos | 38 MB |
+| 8 | [ar_condicionado_narrado.mp4](ar-condicionado/out/ar_condicionado_narrado.mp4) | O mesmo, narrado | 27/12/2026 | 1:50 | vertical, 60 fps | narração, música e efeitos | 40 MB |
+| 9 | [carie_macro.mp4](carie-realista/out/carie_macro.mp4) | Cárie: causa, diagnóstico e tratamento, estilo macro | 30/12/2026 | 0:53 | vertical, 24 fps | narração e efeitos | 31 MB |
+
+As narrações usam a voz `pt_BR-cadu-medium`, do Piper. O README de cada pasta explica como gerar os vídeos de novo.
