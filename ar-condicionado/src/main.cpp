@@ -10,6 +10,11 @@ using std::string;
 float ease(float a, float b, float t) { return ss(a, b, t); }
 constexpr float VAO = 7, TR = .55f; constexpr int NE = 13;
 const float INI[NE + 1] = {0, 5, 13, 23, 33, 44, 52, 59, 67, 74, 81, 88, 97, 100}; // a última etapa repete a primeira: loop
+// PARTE=1 (motor) ou PARTE=2 (formato) pula etapas: o tempo do roteiro salta de INI[CORTE_A] para INI[CORTE_B] em TEMPOS
+const int PARTE = getenv("PARTE") ? atoi(getenv("PARTE")) : 0, CORTE_A = PARTE == 1 ? 6 : PARTE == 2 ? 1 : 0, CORTE_B = PARTE == 1 ? 11 : PARTE == 2 ? 6 : 0;
+int prox(int e) { return PARTE && e + 1 == CORTE_A ? CORTE_B : e + 1; } int ant(int e) { return PARTE && e == CORTE_B ? CORTE_A - 1 : e - 1; }
+bool fora(float t) { return PARTE && t >= INI[CORTE_A] - .01f && t < INI[CORTE_B] - .01f; }
+float px(int e) { return (PARTE && e >= CORTE_B ? e - (CORTE_B - CORTE_A) : e) * VAO; } // lugar da etapa na esteira
 int etapa(float t) { int e = 0; while (e < NE - 1 && t >= INI[e + 1]) e++; return e; }
 struct Par { float r, t; };
 const vector<Par> TAB = [] { vector<Par> v; if (const char *a = getenv("TEMPOS")) if (FILE *f = fopen(a, "r")) { Par p; while (fscanf(f, "%f %f", &p.r, &p.t) == 2) v.push_back(p); fclose(f); } if (v.size() < 2) v = {{0, 0}, {100, 100}}; return v; }();
@@ -95,9 +100,9 @@ Hit linha(P p) { Hit h{tubo(p, {-60, -.5f, 1.72f}, {160, -.5f, 1.72f}, .09f, .09
 struct Vista { P alvo; float giro, alt, esc; };
 Vista vista(float t) {
   struct E { float y, g0, g1, alt, esc; }; const E v[NE] = {{1.25f, .5f, .15f, .2f, 60}, {1.2f, -.12f, .3f, .24f, 55}, {.75f, .4f, -.2f, .62f, 70}, {.75f, -.35f, .3f, .62f, 70}, {1.2f, .35f, -.35f, .55f, 60}, {1.2f, -.3f, .2f, .2f, 56}, {1.25f, .3f, 1.3f, .26f, 58}, {1.2f, -.32f, .3f, .24f, 57}, {1.25f, -.15f, .35f, .24f, 56}, {1.3f, .3f, -.05f, .16f, 54}, {1.4f, .3f, -.3f, -.13f, 56}, {1.2f, -.15f, .15f, .2f, 52}, {1.25f, .1f, .5f, .2f, 60}};
-  auto um = [&](int e) { float u = (t - INI[e]) / (INI[e + 1] - INI[e]); const E &a = v[e]; return Vista{{e * VAO, a.y, 0}, mix(a.g0, a.g1, u), a.alt, a.esc * (1 + .05f * sinf(cl(u) * PI))}; };
-  int e = etapa(t); Vista a = um(e); auto mis = [&](Vista p, Vista q, float k) { return Vista{mix(p.alvo, q.alvo, k), mix(p.giro, q.giro, k), mix(p.alt, q.alt, k), mix(p.esc, q.esc, k) * (1 - .22f * sinf(k * PI))}; };
-  if (e < NE - 1 && t > INI[e + 1] - TR) return mis(a, um(e + 1), ease(INI[e + 1] - TR, INI[e + 1] + TR, t)); if (e > 0 && t < INI[e] + TR) return mis(um(e - 1), a, ease(INI[e] - TR, INI[e] + TR, t)); return a;
+  auto um = [&](int e, float t) { float u = (t - INI[e]) / (INI[e + 1] - INI[e]); const E &a = v[e]; return Vista{{px(e), a.y, 0}, mix(a.g0, a.g1, u), a.alt, a.esc * (1 + .05f * sinf(cl(u) * PI))}; };
+  int e = etapa(t); Vista a = um(e, t); auto mis = [&](Vista p, Vista q, float k) { return Vista{mix(p.alvo, q.alvo, k), mix(p.giro, q.giro, k), mix(p.alt, q.alt, k), mix(p.esc, q.esc, k) * (1 - .22f * sinf(k * PI))}; };
+  if (e < NE - 1 && t > INI[e + 1] - TR) return mis(a, um(prox(e), t - INI[e + 1] + INI[prox(e)]), ease(INI[e + 1] - TR, INI[e + 1] + TR, t)); if (e > 0 && t < INI[e] + TR) return mis(um(ant(e), t - INI[e] + INI[ant(e) + 1]), a, ease(INI[e] - TR, INI[e] + TR, t)); return a;
 }
 
 // ---------- textos ----------
@@ -107,6 +112,7 @@ const R RS[] = {{6, 9.2f, "LEVA O CALOR PARA FORA"}, {9.4f, 12.7f, "O COMPRESSOR
   {60, 63.2f, "O AR QUENTE VOLTA PELAS FRESTAS"}, {63.4f, 66.7f, "BOM PARA: ALUGUEL, SEM OBRA"}, {68, 70.7f, "O BARULHO FICA LÁ FORA"}, {70.9f, 73.7f, "BOM PARA: QUARTO E SALA"}, {75, 77.7f, "1 UNIDADE FORA, VÁRIAS DENTRO"}, {77.9f, 80.7f, "BOM PARA: POUCO ESPAÇO FORA"}, {82, 84.7f, "NO TETO, SOPRA PARA 4 LADOS"}, {84.9f, 87.7f, "BOM PARA: SALÃO COM FORRO"}, {88.9f, 96.6f, "MOTOR E FORMATO SE COMBINAM"}};
 const char *PG[11] = {"COMO ELE GELA?", "CONVENCIONAL?", "E O INVERTER?", "DUAL INVERTER?", "QUAL GASTA MENOS?", "DE JANELA?", "PORTÁTIL?", "SPLIT?", "MULTI-SPLIT?", "CASSETE?", "QUAL É O SEU?"};
 struct L { const char *a, *b; int m; }; const L TB[8] = {{"USA POUCO", "CONVENCIONAL", M_LARANJA}, {"MUITAS HORAS", "INVERTER", M_AZUL}, {"QUER SILÊNCIO", "DUAL INVERTER", M_ROXO}, {"QUARTO OU SALA", "SPLIT", M_RESINA}, {"VÃO PRONTO", "JANELA", M_DENTINA}, {"SEM OBRA", "PORTÁTIL", M_OURO}, {"VÁRIOS QUARTOS", "MULTI-SPLIT", M_VERDE}, {"SALÃO COM FORRO", "CASSETE", M_SANGUE}};
+const int L0 = PARTE == 2 ? 3 : 0, L1 = PARTE == 1 ? 3 : 8; float quando(int i) { return PARTE == 1 ? 90 + (i - L0) * 2.f : PARTE ? 89.8f + (i - L0) * 1.3f : 89.2f + i * .7f; }
 void grafico(Img &im, int k, float u, float vis) { // temperatura (linha) e motor (barras) ao longo do tempo
   const int x = 35, w = 200, h = 62, y = 322 + lroundf((1 - vis) * 170); const Sim &s = SIM[k]; C cor = MATS[k == 0 ? M_LARANJA : M_AZUL].c[3];
   moldura(im, x, y, w, h, hex(0x0f2a2c), false); auto Y = [&](float T) { return y + 15 + (29.5f - T) / 7 * 27; }; for (int i = 0; i < w - 50; i += 4) im.rect(x + 44 + i, lroundf(Y(24)), 2, 1, hex(0x3f8a86));
@@ -116,16 +122,16 @@ void grafico(Img &im, int k, float u, float vis) { // temperatura (linha) e moto
 string num(float v, int casas) { char b[32]; snprintf(b, 32, "%.*f", casas, v); for (char *c = b; *c; c++) if (*c == '.') *c = ','; return b; }
 
 void frame(int f, vector<C> &out) {
-  float r = f / float(FPS), t = roteiro(r); Img im(W, H); GB g; fundo(im); Vista q = vista(t); bool comp = true; int e = etapa(t), e2 = -1; if (e < NE - 1 && t > INI[e + 1] - TR - .1f) e2 = e + 1; else if (e > 0 && t < INI[e] + TR + .1f) e2 = e - 1; (void)comp;
-  auto cyE = [](int k) { return k == 2 || k == 3 ? 232.f : 270.f; }; float cy = cyE(e); if (e2 > e) cy = mix(cy, cyE(e2), ease(INI[e2] - TR, INI[e2] + TR, t)); else if (e2 >= 0) cy = mix(cyE(e2), cy, ease(INI[e] - TR, INI[e] + TR, t));
-  Cam3 c = Cam3::orbita(q.alvo, q.giro, q.alt, q.esc, 11, W / 2, cy); auto loc = [&](P p, int k) { return p - P{k * VAO, 0, 0}; };
-  auto map = [&](P p) -> Hit { Hit h = linha(p) | estacao(e, loc(p, e), t, r); if (e2 >= 0) h = h | estacao(e2, loc(p, e2), t, r); return h; };
-  auto tex = [&](P p, P n, int &m, float &v) { if (p.z > 1.5f && p.y < -.3f) { if (m == M_AZUL && fmodf(p.x - r * 1.2f + 400, .8f) < .22f) v += .25f; if (m == M_LARANJA && fmodf(p.x + r * 1.2f + 400, .8f) < .22f) v += .25f; return; } int k = e2 >= 0 && fabsf(p.x - e2 * VAO) < fabsf(p.x - e * VAO) ? e2 : e; textura(k, loc(p, k), n, m, v); };
+  float r = f / float(FPS), t = roteiro(r); Img im(W, H); GB g; fundo(im); Vista q = vista(t); bool comp = true; int e = etapa(t), e2 = -1; if (e < NE - 1 && t > INI[e + 1] - TR - .1f) e2 = prox(e); else if (e > 0 && t < INI[e] + TR + .1f) e2 = ant(e); (void)comp; const float t2 = e2 < 0 ? t : e2 > e ? t - INI[e + 1] + INI[e2] : t - INI[e] + INI[e2 + 1]; auto tk = [&](int k) { return k == e2 ? t2 : t; };
+  auto cyE = [](int k) { return k == 2 || k == 3 ? 232.f : 270.f; }; float cy = cyE(e); if (e2 > e) cy = mix(cy, cyE(e2), ease(INI[e2] - TR, INI[e2] + TR, t2)); else if (e2 >= 0) cy = mix(cyE(e2), cy, ease(INI[e] - TR, INI[e] + TR, t));
+  Cam3 c = Cam3::orbita(q.alvo, q.giro, q.alt, q.esc, 11, W / 2, cy); auto loc = [&](P p, int k) { return p - P{px(k), 0, 0}; };
+  auto map = [&](P p) -> Hit { Hit h = linha(p) | estacao(e, loc(p, e), t, r); if (e2 >= 0) h = h | estacao(e2, loc(p, e2), t2, r); return h; };
+  auto tex = [&](P p, P n, int &m, float &v) { if (p.z > 1.5f && p.y < -.3f) { if (m == M_AZUL && fmodf(p.x - r * 1.2f + 400, .8f) < .22f) v += .25f; if (m == M_LARANJA && fmodf(p.x + r * 1.2f + 400, .8f) < .22f) v += .25f; return; } int k = e2 >= 0 && fabsf(p.x - px(e2)) < fabsf(p.x - px(e)) ? e2 : e; textura(k, loc(p, k), n, m, v); };
   render(im, g, c, map, tex, 40); contorno(im, g, .16f);
 
   // ---------- fluxos de ar e gás ----------
   const C FRIO = hex(0x86c8ff), FRIO2 = hex(0xe2f4ff), QUEN = hex(0xf0963a), QUEN2 = hex(0xe2553f);
-  auto T = [&](int k, P p) { return c.tela(p + P{k * VAO, 0, 0}); }; auto pt = [&](int k, P p, int s, C cor, float fol = .05f) { ponto(im, g, c, p + P{k * VAO, 0, 0}, s, cor, fol); };
+  auto T = [&](int k, P p) { return c.tela(p + P{px(k), 0, 0}); }; auto pt = [&](int k, P p, int s, C cor, float fol = .05f) { ponto(im, g, c, p + P{px(k), 0, 0}, s, cor, fol); };
   // jato: pontos saem de o +- larg, seguem d e curvam por q; cor muda de a para b
   auto jato = [&](int k, P o, P larg, P d, P cv, int n, float vel, C a, C b, int id, float vis = 1) { if (k != e && k != e2) return; for (int i = 0; i < n; i++) { if (rnd(i, id + 7) > vis) continue; float u = r * vel + i / float(n); int c0 = floorf(u); u -= c0; float s = rnd(i, id, c0 & 63) * 2 - 1; P p = o + larg * s + d * u + cv * (u * u); p.x += .04f * sinf(u * 9 + i); pt(k, p, u > .8f ? 1 : 2 + (i % 3 == 0), mixc(a, b, u), .08f); } };
   auto anda = [&](int k, const vector<P> &v, int n, float vel, C cor, int s = 3) { if (k != e && k != e2) return; float L = 0; for (size_t i = 1; i < v.size(); i++) L += len(v[i] - v[i - 1]); for (int i = 0; i < n; i++) { float u = r * vel + i / float(n); u = (u - floorf(u)) * L; for (size_t j = 1; j < v.size(); j++) { float l = len(v[j] - v[j - 1]); if (u <= l) { pt(k, mix(v[j - 1], v[j], u / l), s, cor, .2f); break; } u -= l; } } };
@@ -133,7 +139,7 @@ void frame(int f, vector<C> &out) {
   jato(1, {-1.05f, 1.45f, -.5f}, {.75f, 0, 0}, {0, -.5f, .7f}, {0, -.6f, .5f}, 30, .5f, FRIO2, FRIO, 2); jato(1, {.96f, .66f, .75f}, {.3f, .3f, 0}, {0, .2f, .7f}, {.1f, .9f, .1f}, 26, .6f, QUEN2, QUEN, 3); anda(1, CQ, 12, .3f, hex(0xffc060)); { vector<P> v(CF.rbegin(), CF.rend()); anda(1, v, 12, .3f, FRIO2); }
   for (int k : {1, 9}) if (e == k || e2 == k) jato(k, {-1.05f, .3f, .7f}, {.8f, .15f, .2f}, {0, k == 1 ? 1.4f : 0, -1.2f}, {0, 0, 0}, k == 1 ? 14 : 0, .35f, QUEN, QUEN2, 30);
   auto gas = [&](int k, float y, float a, float at) { if (k != e && k != e2) return; Rot o = rot(a); for (int i = 0; i < 70; i++) { float an = rnd(i, 3) * 2 * PI, rr = .05f + sqrtf(rnd(i, 4)) * (RI - .08f); P p{rr * sinf(an), y + .12f + .25f * rnd(i, 5), rr * cosf(an)}; if (hypotf(p.x - o.ex, p.z - o.ez) < RR + .04f || (fabsf(p.x) < .07f && p.z < 0)) continue; float fr = fmodf(an - PI + 4 * PI, 2 * PI), ro = fmodf(a - PI + 40 * PI, 2 * PI); bool quente = fr > ro; pt(k, p, 2, quente ? mixc(QUEN, QUEN2, ro / (2 * PI)) : FRIO, .12f); } (void)at; };
-  for (int k : {2, 3}) gas(k, 1.15f, le(SIM[k - 2].fase, t - INI[k]), 0); { float a = le(SIM[2].fase, t - INI[4]), S = ease(33.6f, 35.2f, t); gas(4, .45f, a, 0); gas(4, 1.05f + .85f * S, a + PI, 0); }
+  for (int k : {2, 3}) gas(k, 1.15f, le(SIM[k - 2].fase, tk(k) - INI[k]), 0); { float a = le(SIM[2].fase, tk(4) - INI[4]), S = ease(33.6f, 35.2f, tk(4)); gas(4, .45f, a, 0); gas(4, 1.05f + .85f * S, a + PI, 0); }
   jato(6, {0, 1.88f, .75f}, {.55f, 0, 0}, {0, .1f, 1.0f}, {0, -.9f, .3f}, 34, .5f, FRIO2, FRIO, 5); jato(6, {0, 1.5f, -.65f}, {.6f, .3f, 0}, {0, .3f, -.9f}, {0, .8f, 0}, 34, .5f, QUEN2, QUEN, 6);
   jato(7, {-.45f, 1.2f, .5f}, {.25f, .05f, 0}, {.1f, .2f, .8f}, {.1f, -.9f, .2f}, 26, .55f, FRIO2, FRIO, 7); anda(7, MANG, 7, .5f, QUEN); jato(7, {1.0f, 1.65f, -1.2f}, {.25f, .25f, 0}, {.3f, .5f, -.8f}, {0, .7f, 0}, 18, .5f, QUEN2, QUEN, 8); jato(7, {-1.4f, .8f, -1.25f}, {.3f, .7f, 0}, {.3f, .1f, 1.7f}, {.3f, .2f, .3f}, 30, .45f, QUEN2, QUEN, 9);
   jato(8, {-.75f, 1.75f, -.5f}, {.75f, 0, 0}, {0, -.2f, .9f}, {0, -.8f, .4f}, 32, .4f, FRIO2, FRIO, 10); jato(8, {1.22f, .55f, .45f}, {.25f, .25f, 0}, {0, .1f, .7f}, {.1f, 1.0f, 0}, 22, .6f, QUEN2, QUEN, 11);
@@ -151,17 +157,17 @@ void frame(int f, vector<C> &out) {
   etiqueta(im, t, 46.2f, 51.6f, "66 KWH", T(5, {-1.4f, 1.9f, .43f}), 24, 360, cor(M_LARANJA)); etiqueta(im, t, 46.8f, 51.6f, "42 KWH", T(5, {-.35f, .8f, .43f}), 100, 360, cor(M_AZUL)); etiqueta(im, t, 49.2f, 51.6f, "ETIQUETA", T(5, {1.2f, .3f, .17f}), 172, 382, cor(M_VERDE));
   etiqueta(im, t, 53.2f, 55.8f, "FRIO", T(6, {.3f, 1.4f, .75f}), 24, 358, cor(M_AZUL)); etiqueta(im, t, 60.3f, 63.2f, "AR QUENTE", T(7, {-1.4f, 1.0f, -.9f}), 24, 360, cor(M_LARANJA)); etiqueta(im, t, 63.6f, 66.6f, "MANGUEIRA", T(7, {.35f, 1.6f, -.55f}), 140, 360, cor(M_ACO));
   etiqueta(im, t, 68.2f, 70.7f, "CONDENSADORA", T(8, {1.5f, .3f, .4f}), 118, 360, cor(M_LARANJA)); etiqueta(im, t, 75.2f, 77.7f, "1 FORA", T(9, {1.3f, .3f, .7f}), 176, 360, cor(M_LARANJA)); etiqueta(im, t, 75.6f, 77.7f, "3 DENTRO", T(9, {-1.0f, 2.42f, -.62f}), 24, 360, cor(M_AZUL)); etiqueta(im, t, 82.2f, 84.7f, "FORRO", T(10, {-1.6f, 2.72f, 1.1f}), 24, 360, cor(M_OSSO));
-  if (in(t, 88.6f, 96.8f)) { float s = ease(96.4f, 96.8f, t); int y0 = 150 + lroundf((1 - queda((t - 88.6f) / .5f)) * 330 + s * 330); moldura(im, 20, y0, 230, 214, hex(0x1b2140), false);
-    for (int i = 0; i < 8; i++) { float a = 89.2f + i * .7f; if (t < a) continue; int y = y0 + 6 + i * 25 + (t < a + .08f ? 3 : t < a + .16f ? -1 : 0), w = largura(MEDIA, TB[i].b) + 14, x = 242 - w; C cc = mixc(LUZ, cor(TB[i].m), (t - a) / .3f); escreve(im, FORTE, 10, 29, y + 14, TB[i].a, CREME); if (i < 7) im.rect(27, y0 + 28 + i * 25, 216, 1, hex(0x343c66)); im.rect(x, y + 1, w, 18, TINTA); im.rect(x + 1, y + 2, w - 2, 16, cc); im.rect(x + 1, y + 2, w - 2, 1, MATS[TB[i].m].c[4]); im.rect(x + 1, y + 17, w - 2, 1, MATS[TB[i].m].c[2]); escreve(im, MEDIA, 14, x + 7, y + 14, TB[i].b, TINTA); } }
-  for (auto &a : RS) resposta(im, t, a.a, a.b, a.s); for (auto p : {Par{-1, 4.6f}, Par{98.1f, 101}}) resposta(im, t, p.r, p.t, "DUAS ESCOLHAS: MOTOR E FORMATO", true, true);
-  placa(im, t, -1, 4.7f, 0, "QUAL *AR*", "COMPRAR?"); for (int i = 0; i < 11; i++) placa(im, t, INI[i + 1] + .1f, INI[i + 2] - .15f, i < 9 ? i + 1 : 0, PG[i]); placa(im, t, 97.4f, 101, 0, "QUAL *AR*", "COMPRAR?");
+  if (in(t, 88.6f, 96.8f)) { float s = ease(96.4f, 96.8f, t); int y0 = (PARTE == 1 ? 190 : 150) + lroundf((1 - queda((t - 88.6f) / .5f)) * 330 + s * 330); moldura(im, 20, y0, 230, 14 + 25 * (L1 - L0), hex(0x1b2140), false);
+    for (int i = L0; i < L1; i++) { float a = quando(i); if (t < a) continue; int y = y0 + 6 + (i - L0) * 25 + (t < a + .08f ? 3 : t < a + .16f ? -1 : 0), w = largura(MEDIA, TB[i].b) + 14, x = 242 - w; C cc = mixc(LUZ, cor(TB[i].m), (t - a) / .3f); escreve(im, FORTE, 10, 29, y + 14, TB[i].a, CREME); if (i < L1 - 1) im.rect(27, y0 + 28 + (i - L0) * 25, 216, 1, hex(0x343c66)); im.rect(x, y + 1, w, 18, TINTA); im.rect(x + 1, y + 2, w - 2, 16, cc); im.rect(x + 1, y + 2, w - 2, 1, MATS[TB[i].m].c[4]); im.rect(x + 1, y + 17, w - 2, 1, MATS[TB[i].m].c[2]); escreve(im, MEDIA, 14, x + 7, y + 14, TB[i].b, TINTA); } }
+  for (auto &a : RS) resposta(im, t, a.a, a.b, a.a > 88 && PARTE ? PARTE == 1 ? "DEPENDE DAS HORAS DE USO" : "DEPENDE DO LUGAR" : a.s); for (auto p : {Par{-1, 4.6f}, Par{98.1f, 101}}) resposta(im, t, p.r, p.t, PARTE == 1 ? p.r < 0 ? "PARTE 1: O MOTOR" : "VEJA NA PARTE 2" : PARTE ? p.r < 0 ? "PARTE 2: O FORMATO" : "ESTÁ NA PARTE 1" : "DUAS ESCOLHAS: MOTOR E FORMATO", true, true);
+  if (PARTE) placa(im, t, -1, 4.7f, 0, PARTE == 1 ? "QUAL *MOTOR*" : "QUAL *FORMATO*", "ESCOLHER?"); else placa(im, t, -1, 4.7f, 0, "QUAL *AR*", "COMPRAR?"); for (int i = 0; i < 11; i++) placa(im, t, INI[i + 1] + .1f, INI[i + 2] - .15f, i < 10 && PARTE == 2 ? i - 4 : i < 9 ? i + 1 : 0, PG[i]); if (PARTE) placa(im, t, 97.4f, 101, 0, PARTE == 1 ? "FALTA O" : "E O", PARTE == 1 ? "*FORMATO*" : "*MOTOR*?"); else placa(im, t, 97.4f, 101, 0, "QUAL *AR*", "COMPRAR?");
 
   // ---------- painel ----------
   string rit = e >= 6 && e < 11 ? "FORMATO" : e >= 2 && e < 5 ? "MOTOR" : e == 1 ? "POR DENTRO" : e == 5 ? "12.000 BTU" : e == 11 ? "RESUMO" : "AR LIGADO", nome = "SALA", val = "24°C"; int cs = 4; float mv = .5f; C mc = cor(M_AZUL); bool vivo = false;
   if (e >= 2 && e <= 4) { float m = le(SIM[e - 2].m, t - INI[e]); nome = "GIRO"; val = num(m < .03f ? 0 : m * 100, 0) + "%"; mv = m; mc = cor(e == 2 ? M_LARANJA : e == 3 ? M_AZUL : M_ROXO); }
   if (e == 5) { nome = "KWH/MÊS"; float a = ease(46.6f, 47.6f, t); val = num(mix(65.5f * ease(44.6f, 46, t), 41.7f, a), 0); cs = 3; mv = mix(ease(44.6f, 46, t), 41.7f / 65.5f, a); mc = a < .5f ? cor(M_LARANJA) : cor(M_AZUL); }
   if (e >= 6 && e < 11) { nome = "TIPO"; val = num(e - 5, 0) + "/5"; cs = 3; mv = (e - 5) / 5.f; mc = cor(M_OURO); }
-  if (e == 11) { nome = "TIPOS"; int n = cl((t - 89.2f) / .7f + 1, 0, 8); val = num(n, 0); cs = 1; mv = n / 8.f; mc = cor(M_OURO); }
+  if (e == 11) { nome = "TIPOS"; int n = 0; for (int i = L0; i < L1; i++) n += t >= quando(i); val = num(n, 0); cs = 1; mv = n / float(L1 - L0); mc = cor(M_OURO); }
   painel(im, rit, vivo, nome, val, barras(im, mv, mc), cs); emite(im, out);
 }
 
@@ -181,11 +187,11 @@ void audio(const char *path) {
   auto whoosh = [&](float t, float d, float g) { float lp = 0; a.add(t, d, g, 0, [&](float x) { float u = x / d; lp += (.03f + .4f * sinf(u * PI)) * (wn() - lp); return lp * sinf(u * PI) * 1.6f; }); };
   auto baque = [&](float t, float g) { a.add(t, .4f, g, 0, [&](float x) { return sinf(2 * PI * (50 * x + 5 * (1 - expf(-x * 25)))) * expf(-x * 10) + wn() * .4f * expf(-x * 60); }); };
   auto sino = [&](float t, float f, float g, float q = 6, float pan = .15f) { a.add(t, .7f, g, pan, [&](float x) { return (sinf(2 * PI * f * x) + .4f * sinf(2 * PI * f * 2.76f * x) * expf(-x * 9)) * expf(-x * q); }); };
-  for (int i = 1; i < NE; i++) { float x = real(INI[i]); whoosh(x - TR, TR * 2, .42f); baque(x + .22f, .4f); sino(x + .3f, hz(86), .08f, 5); }
-  for (auto &q : RS) { bool bom = !strncmp(q.s, "BOM", 3); for (int i = 0; i < 2 + bom; i++) sino(real(q.a) + i * .08f, bom ? hz(81 + i * 4 + (i == 2)) : 1500 + 400 * i, bom ? .08f : .04f, bom ? 9 : 30); }
-  for (int k = 0; k < 3; k++) { const Sim &s = SIM[k]; float r0 = real(INI[k + 2]) + .3f, r1 = real(INI[k + 3]) - .3f, p = 0, g = k == 2 ? .035f : .07f; a.add(r0, r1 - r0, g, 0, [&](float x) { float m = le(s.m, roteiro(r0 + x) - INI[k + 2]); p += (48 + 62 * m) / SR; return (tri(p) + .35f * sq(p * 2, .3f)) * m * min(1.f, x * 4) * min(1.f, (r1 - r0 - x) * 4); });
+  for (int i = 1; i < NE; i++) { if (fora(INI[i])) continue; float x = real(INI[i]); whoosh(x - TR, TR * 2, .42f); baque(x + .22f, .4f); sino(x + .3f, hz(86), .08f, 5); }
+  for (auto &q : RS) { if (fora(q.a)) continue; bool bom = !strncmp(q.s, "BOM", 3); for (int i = 0; i < 2 + bom; i++) sino(real(q.a) + i * .08f, bom ? hz(81 + i * 4 + (i == 2)) : 1500 + 400 * i, bom ? .08f : .04f, bom ? 9 : 30); }
+  for (int k = 0; k < 3; k++) { if (fora(INI[k + 2])) continue; const Sim &s = SIM[k]; float r0 = real(INI[k + 2]) + .3f, r1 = real(INI[k + 3]) - .3f, p = 0, g = k == 2 ? .035f : .07f; a.add(r0, r1 - r0, g, 0, [&](float x) { float m = le(s.m, roteiro(r0 + x) - INI[k + 2]); p += (48 + 62 * m) / SR; return (tri(p) + .35f * sq(p * 2, .3f)) * m * min(1.f, x * 4) * min(1.f, (r1 - r0 - x) * 4); });
     if (k == 0) for (size_t i = 60; i + 1 < s.m.size(); i++) { if ((s.m[i] < .5f) != (s.m[i + 1] < .5f) && i * DS < 9.6f) baque(real(INI[2] + i * DS), s.m[i] < .5f ? .8f : .45f); } } // tranco de liga e desliga
-  for (int i = 0; i < 12; i++) sino(real(44.7f + i * .12f), hz(62 + i * 2), .05f, 16); baque(real(48.4f), .6f); for (int i = 0; i < 8; i++) sino(real(89.2f + i * .7f), hz(CH[0][i % 4][i % 3] + 24), .09f, 7);
-  for (int k : {1, 6, 7, 8, 9, 10}) { float r0 = real(INI[k]), d = real(INI[k + 1]) - r0, lp = 0, hp = 0; a.add(r0, d, k == 8 ? .05f : .1f, 0, [&](float x) { lp += .12f * (wn() - lp); hp += .01f * (lp - hp); return (lp - hp) * sinf(cl(x / d) * PI); }); } // sopro de ar
+  if (!fora(44.7f)) { for (int i = 0; i < 12; i++) sino(real(44.7f + i * .12f), hz(62 + i * 2), .05f, 16); baque(real(48.4f), .6f); } for (int i = L0; i < L1; i++) sino(real(quando(i)), hz(CH[0][i % 4][i % 3] + 24), .09f, 7);
+  for (int k : {1, 6, 7, 8, 9, 10}) { if (fora(INI[k])) continue; float r0 = real(INI[k]), d = real(INI[k + 1]) - r0, lp = 0, hp = 0; a.add(r0, d, k == 8 ? .05f : .1f, 0, [&](float x) { lp += .12f * (wn() - lp); hp += .01f * (lp - hp); return (lp - hp) * sinf(cl(x / d) * PI); }); } // sopro de ar
   a.save(path);
 }

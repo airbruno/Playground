@@ -10,6 +10,8 @@ python narrar.py pt_BR-cadu-medium.onnx      # voz livre do Piper, offline
 ./gerar.sh ar_condicionado_narrado $(cat build/duracao.txt) build/tempos.txt build/narracao.wav
 ```
 
+A variável `PARTE=1` ou `2` gera só o motor ou só o formato; os Shorts prontos estão em `../shorts`.
+
 O roteiro fica em `src/main.cpp` (`INI`, `RS`, `PG`, `TB`) e as falas em `narrar.py`, que estica cada trecho para caber.
 
 - 66 e 42 kWh/mês: médias de modelos de 12.000 BTU publicadas pelo Canaltech com base na etiqueta do Inmetro (65,5 e 41,7).

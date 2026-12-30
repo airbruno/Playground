@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]; SAIDA = sys.argv[2] if len(sys.argv) > 2 else 'out/carie_macro.mp4'; W, H, FPS = 1080, 1920, 24
 S = [float(x) for x in re.search(r'\]\((.*)\)', open('shaders/macro_tempos.glsl').read()).group(1).split(',')]; N = round(S[-1]*FPS)
-LEG = [(float(a), float(b), int(c), t.strip()) for a, b, c, t in (l.split(' ', 3) for l in open('build/macro_leg.txt'))]
+LEG = [(float(a), float(b), int(c), t.strip()) for a, b, c, t in (l.split(' ', 3) for l in open(os.environ.get('LEG', 'build/macro_leg.txt')))]
 # ---------- som ----------
 SR = 48000; n = int(N/FPS*SR); fx = np.zeros(n); r = np.random.default_rng(3)
 def poe(t, s, g=1.):
@@ -41,7 +41,7 @@ poe(S[15]+.3, cubo(), .4); motor(S[15]+.85, S[16]-S[15]-.85, 420, .06)
 [poe(S[16]+1.7+i*.12, bolha(260+45*(i*5 % 7)), .12) for i in range(10)]; escova(S[17]+.15, S[18]-S[17]-.15)
 poe(S[18], sopro(.7, 400, 5000), .4); x = eixo(.5); poe(S[19]+.38, (np.sin(2*np.pi*2100*x)+.5*np.sin(2*np.pi*3170*x))*np.exp(-x*11), .13)
 fx /= np.abs(fx).max()
-with wave.open('build/macro_voz.wav') as w: vr = w.getframerate(); v = np.frombuffer(w.readframes(w.getnframes()), '<i2')/32768
+with wave.open(os.environ.get('VOZ', 'build/macro_voz.wav')) as w: vr = w.getframerate(); v = np.frombuffer(w.readframes(w.getnframes()), '<i2')/32768
 v = np.interp(np.arange(n)/SR, np.arange(len(v))/vr, v, right=0); env = np.convolve(np.abs(v), np.ones(2400)/2400, 'same'); fx *= 1-.45*np.clip(env*12, 0, 1)
 mix = v*.9+fx*.42; pan = .12*fx*np.sin(np.arange(n)/SR*2); est = np.stack([mix+pan, mix-pan], 1); est /= np.abs(est).max()*1.05
 with wave.open('build/macro_mix.wav', 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((est*32000).astype('<i2').tobytes())
