@@ -12,10 +12,10 @@ Treze vídeos finais, em ordem de produção. Todos em Full HD (1920×1080 na ho
 | 6 | [carie_realista.mp4](carie-realista/out/carie_realista.mp4) | O que é a cárie, estilo realista | 26/12/2026 | 0:30 | vertical, 30 fps | trilha e efeitos | 38 MB |
 | 7 | [ar_condicionado.mp4](ar-condicionado/out/ar_condicionado.mp4) | Qual ar-condicionado comprar: motores e formatos | 27/12/2026 | 1:40 | vertical, 60 fps | música e efeitos | 38 MB |
 | 8 | [ar_condicionado_narrado.mp4](ar-condicionado/out/ar_condicionado_narrado.mp4) | O mesmo, narrado | 27/12/2026 | 1:50 | vertical, 60 fps | narração, música e efeitos | 40 MB |
-| 9 | [carie_macro.mp4](carie-realista/out/carie_macro.mp4) | Cárie: causa, diagnóstico e tratamento, estilo macro | 30/12/2026 | 0:55 | vertical, 24 fps | narração e efeitos | 31 MB |
+| 9 | [carie_macro.mp4](carie-realista/out/carie_macro.mp4) | Cárie: causa, diagnóstico e tratamento, estilo macro | 30/12/2026 | 0:55 | vertical, 24 fps | narração e efeitos | 29 MB |
 | 10 | [ar_parte1.mp4](shorts/out/ar_parte1.mp4) | Short: ar-condicionado, parte 1, qual motor escolher | 30/12/2026 | 1:03 | vertical, 60 fps | narração, música e efeitos | 22 MB |
 | 11 | [ar_parte2.mp4](shorts/out/ar_parte2.mp4) | Short: ar-condicionado, parte 2, qual formato escolher | 30/12/2026 | 0:57 | vertical, 60 fps | narração, música e efeitos | 21 MB |
-| 12 | [carie_macro.mp4](shorts/out/carie_macro.mp4) | O vídeo 9 com a voz da ElevenLabs | 30/12/2026 | 0:55 | vertical, 24 fps | narração e efeitos | 28 MB |
+| 12 | [carie_macro.mp4](shorts/out/carie_macro.mp4) | O vídeo 9 com a voz da ElevenLabs | 30/12/2026 | 0:55 | vertical, 24 fps | narração e efeitos | 29 MB |
 | 13 | [carie_realista.mp4](shorts/out/carie_realista.mp4) | O vídeo 6 com a voz da ElevenLabs | 30/12/2026 | 0:30 | vertical, 30 fps | narração, trilha e efeitos | 38 MB |
 
 Os vídeos 5, 8 e 9 usam a voz `pt_BR-cadu-medium`, do Piper; os Shorts 10 a 13, a voz "Davi Menegon", da ElevenLabs. O README de cada pasta explica como gerar os vídeos de novo.
