@@ -1,6 +1,6 @@
 # Catálogo de vídeos
 
-Treze vídeos finais, em ordem de produção. Todos em Full HD (1920×1080 na horizontal, 1080×1920 na vertical).
+Dezesseis vídeos finais, em ordem de produção. Todos em Full HD (1920×1080 na horizontal, 1080×1920 na vertical).
 
 | # | Vídeo | Tema | Data | Duração | Formato | Som | Tamanho |
 |---|---|---|---|---|---|---|---|
@@ -17,5 +17,8 @@ Treze vídeos finais, em ordem de produção. Todos em Full HD (1920×1080 na ho
 | 11 | [ar_parte2.mp4](shorts/out/ar_parte2.mp4) | Short: ar-condicionado, parte 2, qual formato escolher | 30/12/2026 | 0:57 | vertical, 60 fps | narração, música e efeitos | 21 MB |
 | 12 | [carie_macro.mp4](shorts/out/carie_macro.mp4) | O vídeo 9 com a voz da ElevenLabs | 30/12/2026 | 0:55 | vertical, 24 fps | narração e efeitos | 29 MB |
 | 13 | [carie_realista.mp4](shorts/out/carie_realista.mp4) | O vídeo 6 com a voz da ElevenLabs | 30/12/2026 | 0:30 | vertical, 30 fps | narração, trilha e efeitos | 38 MB |
+| 14 | [verao_conta.mp4](ar-condicionado/out/verao_conta.mp4) | Short: quanto custa dormir com o ar ligado | 31/12/2026 | 0:36 | vertical, 60 fps | narração, música e efeitos | 14 MB |
+| 15 | [verao_ventilador.mp4](ar-condicionado/out/verao_ventilador.mp4) | Short: ventilador virado para a janela, à noite | 31/12/2026 | 0:36 | vertical, 60 fps | narração, música e efeitos | 20 MB |
+| 16 | [verao_dezessete.mp4](ar-condicionado/out/verao_dezessete.mp4) | Short: pôr no 17 gela mais rápido? | 31/12/2026 | 0:36 | vertical, 60 fps | narração, música e efeitos | 12 MB |
 
-Os vídeos 5, 8 e 9 usam a voz `pt_BR-cadu-medium`, do Piper; os Shorts 10 a 13, a voz "Davi Menegon", da ElevenLabs. O README de cada pasta explica como gerar os vídeos de novo.
+Os vídeos 5, 8 e 9 usam a voz `pt_BR-cadu-medium`, do Piper; os Shorts 10 a 16, a voz "Davi Menegon", da ElevenLabs. O README de cada pasta explica como gerar os vídeos de novo.
