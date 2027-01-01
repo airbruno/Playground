@@ -1,6 +1,6 @@
 # Catálogo de vídeos
 
-Dezesseis vídeos finais, em ordem de produção. Todos em Full HD (1920×1080 na horizontal, 1080×1920 na vertical).
+Dezessete vídeos finais, em ordem de produção. Todos em Full HD (1920×1080 na horizontal, 1080×1920 na vertical).
 
 | # | Vídeo | Tema | Data | Duração | Formato | Som | Tamanho |
 |---|---|---|---|---|---|---|---|
@@ -20,5 +20,6 @@ Dezesseis vídeos finais, em ordem de produção. Todos em Full HD (1920×1080 n
 | 14 | [verao_conta.mp4](ar-condicionado/out/verao_conta.mp4) | Short: quanto custa dormir com o ar ligado | 31/12/2026 | 0:36 | vertical, 60 fps | narração, música e efeitos | 14 MB |
 | 15 | [verao_ventilador.mp4](ar-condicionado/out/verao_ventilador.mp4) | Short: ventilador virado para a janela, à noite | 31/12/2026 | 0:36 | vertical, 60 fps | narração, música e efeitos | 20 MB |
 | 16 | [verao_dezessete.mp4](ar-condicionado/out/verao_dezessete.mp4) | Short: pôr no 17 gela mais rápido? | 31/12/2026 | 0:36 | vertical, 60 fps | narração, música e efeitos | 12 MB |
+| 17 | [carnaval.mp4](carnaval/out/carnaval.mp4) | Short: como se calcula a data do Carnaval | 01/01/2027 | 0:48 | vertical, 60 fps | narração, música e efeitos | 23 MB |
 
-Os vídeos 5, 8 e 9 usam a voz `pt_BR-cadu-medium`, do Piper; os Shorts 10 a 16, a voz "Davi Menegon", da ElevenLabs. O README de cada pasta explica como gerar os vídeos de novo.
+Os vídeos 5, 8 e 9 usam a voz `pt_BR-cadu-medium`, do Piper; os Shorts 10 a 17, a voz "Davi Menegon", da ElevenLabs. O README de cada pasta explica como gerar os vídeos de novo.
